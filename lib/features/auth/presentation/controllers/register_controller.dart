@@ -32,7 +32,7 @@ class RegisterController extends ChangeNotifier {
         body['id'] = id;
       }
 
-      final url = Uri.parse('https://cadastral-imovato-35ca7e6548df.herokuapp.com/users');
+      final url = Uri.parse('http://34.200.81.3/cadastral/users');
 
       final response = await http.post(
         url,
