@@ -6,7 +6,7 @@ import '../../../shared/services/auth_storage_service.dart';
 /// Serviço responsável por criar e gerenciar reservas (bookings)
 class BookingService {
   final AuthStorageService _authStorage = AuthStorageService();
-  final String baseUrl = 'https://transacional-imovato-9daff7c83047.herokuapp.com';
+  final String baseUrl = 'http://34.200.81.3/transacional';
 
   /// Obtém o token de autenticação salvo
   Future<String?> _getAuthToken() async {

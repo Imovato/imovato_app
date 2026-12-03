@@ -154,7 +154,7 @@ class ExploreController extends ChangeNotifier {
   SearchFilters get filters => _filters;
 
   static const _baseUrl =
-      'https://cadastral-imovato-35ca7e6548df.herokuapp.com';
+      'http://34.200.81.3/cadastral';
 
   void setValor(double v) {
     _valorSelecionado = v;
@@ -341,7 +341,9 @@ class ExploreController extends ChangeNotifier {
             isSharedHosting ? 'coliving' : 'moradia individual';
         final images = <String>[];
         if (e['imagesUrls'] is List) {
-          images.addAll(List<String>.from(e['imagesUrls']));
+          images.addAll(List<String>.from(e['imagesUrls']).map((url) {
+            return Uri.parse(url).isAbsolute ? url : '$_baseUrl$url';
+          }));
         }
 
         final property = Property(

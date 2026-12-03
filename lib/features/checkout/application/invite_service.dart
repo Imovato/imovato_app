@@ -8,7 +8,7 @@ import '../domain/booking_invite.dart';
 class InviteService {
   final AuthStorageService _authStorage = AuthStorageService();
   final String _baseUrl =
-      'https://transacional-imovato-9daff7c83047.herokuapp.com';
+      'http://34.200.81.3/transacional';
 
   Future<String?> _getAuthToken() async {
     final token = await _authStorage.getToken();
@@ -96,7 +96,7 @@ class InviteService {
     if (token == null) throw Exception('Usuário não autenticado.');
 
     final url = Uri.parse(
-        'https://cadastral-imovato-35ca7e6548df.herokuapp.com/users/email/${Uri.encodeComponent(email)}');
+        'http://34.200.81.3/cadastral/users/email/${Uri.encodeComponent(email)}');
 
     print('\n🔍 === BUSCANDO USUÁRIO POR EMAIL ===');
     print('URL: $url');

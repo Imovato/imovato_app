@@ -40,13 +40,13 @@ class LoginController extends ChangeNotifier {
 
       print('\n🔧 === COMANDO CURL LOGIN ===');
       print(
-          "curl --location 'https://cadastral-imovato-35ca7e6548df.herokuapp.com/auth' \\");
+          "curl --location 'http://34.200.81.3/cadastral/auth' \\");
       print("--header 'Content-Type: application/json' \\");
       print("--data-raw '${jsonEncode(requestBody)}'");
       print('============================\n');
 
       final response = await http.post(
-        Uri.parse('https://cadastral-imovato-35ca7e6548df.herokuapp.com/auth'),
+        Uri.parse('http://34.200.81.3/cadastral/auth'),
         headers: {
           'Content-Type': 'application/json',
         },

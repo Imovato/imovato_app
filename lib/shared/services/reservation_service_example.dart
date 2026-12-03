@@ -5,7 +5,7 @@ import '../../../shared/services/auth_storage_service.dart';
 /// Exemplo de serviço de reservas que usa o token de autenticação
 class ReservationService {
   final AuthStorageService _authStorage = AuthStorageService();
-  final String baseUrl = 'https://cadastral-imovato-35ca7e6548df.herokuapp.com';
+  final String baseUrl = 'http://34.200.81.3/cadastral';
 
   /// Cria uma nova reserva
   /// Retorna o ID da reserva criada ou null em caso de erro
