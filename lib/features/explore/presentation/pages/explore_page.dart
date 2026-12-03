@@ -16,14 +16,26 @@ class ExplorePage extends StatelessWidget {
 
   Future<void> _openLocation(BuildContext context) async {
     final controller = context.read<ExploreController>();
+    await controller.loadLocations();
+    if (!context.mounted) return;
+    if (controller.locations.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(controller.locationsError ??
+              'Nenhuma região disponível no momento.'),
+        ),
+      );
+      return;
+    }
+
     final selected = await showModalBottomSheet<LocationOption>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => LocalizacaoSheet(
-        initialValue: LocalizacaoSheet.defaultCities.firstWhere(
-          (e) => e.label == controller.cidade,
-        ),
+        cidades: controller.locations,
+        initialValue:
+            LocalizacaoSheet.findCity(controller.locations, controller.cidade),
       ),
     );
 

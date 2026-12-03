@@ -3,12 +3,12 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:imovato_app/features/explore/presentation/widgets/localizacao_sheet.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
 import '../../../explore/application/explore_controller.dart';
 import '../../../explore/presentation/widgets/filtro_busca_sheet.dart';
 import '../widgets/property_card.dart';
-import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 
 class ListingsPage extends StatefulWidget {
   const ListingsPage({super.key});
@@ -19,14 +19,26 @@ class ListingsPage extends StatefulWidget {
 class _ListingsPageState extends State<ListingsPage> {
   Future<void> _openLocation(BuildContext context) async {
     final controller = context.read<ExploreController>();
+    await controller.loadLocations();
+    if (!context.mounted) return;
+    if (controller.locations.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(controller.locationsError ??
+              'Nenhuma região disponível no momento.'),
+        ),
+      );
+      return;
+    }
+
     final selected = await showModalBottomSheet<LocationOption>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => LocalizacaoSheet(
-        initialValue: LocalizacaoSheet.defaultCities.firstWhere(
-          (e) => e.label == controller.cidade,
-        ),
+        cidades: controller.locations,
+        initialValue:
+            LocalizacaoSheet.findCity(controller.locations, controller.cidade),
       ),
     );
 
@@ -110,7 +122,9 @@ class _ListingsPageState extends State<ListingsPage> {
           onPressed: () => _openFiltroModal(context),
           icon: const Icon(Icons.tune_outlined),
         ),
-        location: context.watch<ExploreController>().cidade,
+        location: context.watch<ExploreController>().cidade.isEmpty
+            ? null
+            : context.watch<ExploreController>().cidade,
         onLocationTap: () => _openLocation(context),
       ),
       body: Consumer<ExploreController>(

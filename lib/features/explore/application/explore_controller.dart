@@ -116,7 +116,7 @@ class _Undefined {
 class ExploreController extends ChangeNotifier {
   ExploreController(
       {double initialValor = 500,
-      String initialCidade = 'Porto Alegre, RS',
+      String initialCidade = '',
       this.useMockData = false})
       : _valorSelecionado = initialValor,
         _cidade = initialCidade,
@@ -130,6 +130,13 @@ class ExploreController extends ChangeNotifier {
 
   String _cidade;
   String get cidade => _cidade;
+
+  List<LocationOption> _locations = const [];
+  List<LocationOption> get locations => List.unmodifiable(_locations);
+  bool _isLoadingLocations = false;
+  bool get isLoadingLocations => _isLoadingLocations;
+  String? _locationsError;
+  String? get locationsError => _locationsError;
 
   String? _tipoMoradia;
   String? get tipoMoradia => _tipoMoradia;
@@ -153,8 +160,7 @@ class ExploreController extends ChangeNotifier {
   late SearchFilters _filters;
   SearchFilters get filters => _filters;
 
-  static const _baseUrl =
-      'http://34.200.81.3/cadastral';
+  static const _baseUrl = 'http://34.200.81.3/cadastral';
 
   void setValor(double v) {
     _valorSelecionado = v;
@@ -172,6 +178,76 @@ class ExploreController extends ChangeNotifier {
     notifyListeners();
 
     searchAccommodations();
+  }
+
+  /// Carrega as regiões existentes nos imóveis publicados pelo backend.
+  /// O endpoint de busca sem filtros é a fonte de verdade enquanto o backend
+  /// não expõe um endpoint específico de regiões.
+  Future<void> loadLocations() async {
+    if (_isLoadingLocations || _locations.isNotEmpty) return;
+
+    _isLoadingLocations = true;
+    _locationsError = null;
+    notifyListeners();
+
+    try {
+      if (useMockData) {
+        _locations = _locationsFromProperties(demoProperties);
+        return;
+      }
+
+      // O endpoint é paginado no backend. Sem informar o tamanho, a resposta
+      // pode conter somente a primeira região cadastrada.
+      final locationsUrl = Uri.parse('$_baseUrl/accommodations/search')
+          .replace(queryParameters: const {'page': '0', 'size': '1000'});
+      final response = await http.get(locationsUrl);
+      if (response.statusCode != 200) {
+        throw Exception('Erro ao carregar regiões (${response.statusCode})');
+      }
+
+      final decoded = json.decode(utf8.decode(response.bodyBytes));
+      final data = decoded is List
+          ? decoded
+          : decoded is Map && decoded['content'] is List
+              ? decoded['content'] as List<dynamic>
+              : null;
+      if (data == null) {
+        throw const FormatException('Resposta de regiões inválida');
+      }
+
+      _locations = _locationsFromMaps(data);
+    } catch (error) {
+      _locationsError = error.toString().replaceFirst('Exception: ', '');
+      _locations = const [];
+    } finally {
+      _isLoadingLocations = false;
+      notifyListeners();
+    }
+  }
+
+  List<LocationOption> _locationsFromProperties(Iterable<Property> properties) {
+    final unique = <String, LocationOption>{};
+    for (final property in properties) {
+      final city = property.city.trim();
+      final state = property.state.trim();
+      if (city.isEmpty || state.isEmpty) continue;
+      final location = LocationOption(city: city, state: state);
+      unique[location.label] = location;
+    }
+    return unique.values.toList(growable: false);
+  }
+
+  List<LocationOption> _locationsFromMaps(Iterable<dynamic> data) {
+    final unique = <String, LocationOption>{};
+    for (final item in data) {
+      if (item is! Map) continue;
+      final city = item['city']?.toString().trim() ?? '';
+      final state = item['state']?.toString().trim() ?? '';
+      if (city.isEmpty || state.isEmpty) continue;
+      final location = LocationOption(city: city, state: state);
+      unique[location.label] = location;
+    }
+    return unique.values.toList(growable: false);
   }
 
   void setTipoMoradia(String? value) {

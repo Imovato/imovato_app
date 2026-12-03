@@ -6,17 +6,16 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 class LocalizacaoSheet extends StatefulWidget {
   final LocationOption? initialValue;
 
-  static const defaultCities = [
-    LocationOption(city: 'Alegrete', state: 'RS'),
-    LocationOption(city: 'Bagé', state: 'RS'),
-    LocationOption(city: 'São Gabriel', state: 'RS'),
-    LocationOption(city: 'Uruguaiana', state: 'RS'),
-  ];
-
   final List<LocationOption> cidades;
 
-  const LocalizacaoSheet(
-      {super.key, this.initialValue, this.cidades = defaultCities});
+  static LocationOption? findCity(List<LocationOption> cidades, String label) {
+    for (final city in cidades) {
+      if (city.label == label) return city;
+    }
+    return null;
+  }
+
+  const LocalizacaoSheet({super.key, required this.cidades, this.initialValue});
 
   @override
   State<LocalizacaoSheet> createState() => _LocalizacaoSheetState();
@@ -28,7 +27,8 @@ class _LocalizacaoSheetState extends State<LocalizacaoSheet> {
   @override
   void initState() {
     super.initState();
-    _selected = widget.initialValue ?? widget.cidades.first;
+    _selected = widget.initialValue ??
+        (widget.cidades.isEmpty ? null : widget.cidades.first);
   }
 
   @override
@@ -88,35 +88,42 @@ class _LocalizacaoSheetState extends State<LocalizacaoSheet> {
                 ],
               ),
               const SizedBox(height: ImovatoSpacing.xs),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
-                  borderRadius:
-                      ImovatoBorderRadius.circular(ImovatoBorderRadius.xl),
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: Column(
-                  children: widget.cidades.map((c) {
-                    final selected = c == _selected;
-                    return RadioListTile<LocationOption>(
-                      value: c,
-                      groupValue: _selected,
-                      onChanged: (v) => setState(() => _selected = v),
-                      activeColor: scheme.primary,
-                      title: Text(
-                        c.label,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: selected ? scheme.primary : scheme.onSurface,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
+              if (widget.cidades.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text('Nenhuma região disponível.'),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    borderRadius:
+                        ImovatoBorderRadius.circular(ImovatoBorderRadius.xl),
+                    border: Border.all(color: scheme.outlineVariant),
+                  ),
+                  child: Column(
+                    children: widget.cidades.map((c) {
+                      final selected = c == _selected;
+                      return RadioListTile<LocationOption>(
+                        value: c,
+                        groupValue: _selected,
+                        onChanged: (v) => setState(() => _selected = v),
+                        activeColor: scheme.primary,
+                        title: Text(
+                          c.label,
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: selected ? scheme.primary : scheme.onSurface,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    );
-                  }).toList(),
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 8),
+                      );
+                    }).toList(),
+                  ),
                 ),
-              ),
               const SizedBox(height: ImovatoSpacing.sm),
               FilledButton(
                 onPressed: () => Navigator.pop(context, _selected),
