@@ -6,7 +6,7 @@ import 'shared/services/auth_storage_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  const demoMode = bool.fromEnvironment('IMOVATO_DEMO', defaultValue: true);
+  const demoMode = bool.fromEnvironment('IMOVATO_DEMO', defaultValue: false);
   if (!demoMode) {
     await AuthStorageService().clearAuthData();
   }
