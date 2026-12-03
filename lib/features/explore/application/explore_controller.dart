@@ -196,11 +196,19 @@ class ExploreController extends ChangeNotifier {
         return;
       }
 
-      // O endpoint é paginado no backend. Sem informar o tamanho, a resposta
-      // pode conter somente a primeira região cadastrada.
-      final locationsUrl = Uri.parse('$_baseUrl/accommodations/search')
+      // A lista de regiões deve vir do catálogo completo de acomodações.
+      // /search pode aplicar regras de busca e retornar somente um subconjunto.
+      final listUrl = Uri.parse('$_baseUrl/accommodations')
           .replace(queryParameters: const {'page': '0', 'size': '1000'});
-      final response = await http.get(locationsUrl);
+      var response = await http.get(listUrl);
+
+      // Compatibilidade com versões do backend que ainda não expõem a lista
+      // REST e só disponibilizam a rota de busca.
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        final searchUrl = Uri.parse('$_baseUrl/accommodations/search')
+            .replace(queryParameters: const {'page': '0', 'size': '1000'});
+        response = await http.get(searchUrl);
+      }
       if (response.statusCode != 200) {
         throw Exception('Erro ao carregar regiões (${response.statusCode})');
       }
