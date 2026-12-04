@@ -6,11 +6,12 @@ import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../domain/reservation.dart';
+import '../../../auth/application/auth_providers.dart';
 import '../../application/reservation_providers.dart';
 import '../../application/shared_booking_controller.dart';
 import '../../application/checkout_actions.dart';
 import '../../domain/booking_invite.dart';
-import '../../../../shared/services/auth_storage_service.dart';
+import '../../../auth/domain/auth_repository.dart';
 
 class ReservationStatusPage extends ConsumerStatefulWidget {
   final Reservation reservation;
@@ -27,7 +28,7 @@ class ReservationStatusPage extends ConsumerStatefulWidget {
 
 class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
   late final CheckoutActions _checkoutActions;
-  final AuthStorageService _authStorage = AuthStorageService();
+  late final AuthStorage _authStorage;
   late final InvitationActions _invitationActions;
   bool _isProcessingPayment = false;
   bool _isProcessingCheckIn = false;
@@ -50,6 +51,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
     super.initState();
     _checkoutActions = ref.read(checkoutActionsProvider);
     _invitationActions = ref.read(invitationActionsProvider);
+    _authStorage = ref.read(authStorageProvider);
     final maxGuests = (widget.reservation.maxOccupancy - 1).clamp(0, 99);
     _sharedBookingScope = SharedBookingScope(
       bookingId: widget.reservation.id,

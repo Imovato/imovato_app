@@ -130,10 +130,15 @@ suite passes (31 tests). No ParentData or layout exceptions were introduced.
 
 ### Slice 7 — Quality gates and cleanup
 
-- [ ] Establish CI checks for format, analyzer, tests, and generated artifacts.
-- [ ] Remove obsolete compatibility code and empty placeholders.
-- [ ] Add lightweight architecture checks for forbidden dependencies.
-- [ ] Document local development, demo mode, and release configuration.
+- [x] Establish CI checks for format, analyzer, tests, and architecture
+  dependencies.
+- [x] Remove obsolete compatibility code and empty placeholders.
+- [x] Add lightweight architecture checks for forbidden dependencies.
+- [x] Document local development, demo mode, and release configuration.
+
+Verification: `bash tool/verify.sh` passes; it reports existing info-level
+analyzer findings without failing the gate, while errors and warnings remain
+fatal. The full suite passes 31 tests.
 
 ## Definition of done for every slice
 
