@@ -54,4 +54,27 @@ void main() {
     controller.toggleFavoriteById(property.id, false);
     expect(controller.favorites, isEmpty);
   });
+
+  test('changing region updates the selected label and search results',
+      () async {
+    final container = ProviderContainer(
+      overrides: [demoModeProvider.overrideWithValue(true)],
+    );
+    addTearDown(container.dispose);
+
+    final controller = container.read(exploreControllerProvider);
+    await controller.loadLocations();
+    final selected = controller.locations.last;
+
+    await controller.setCidade(selected);
+
+    expect(controller.cidade, selected.label);
+    expect(controller.filters.city, selected.city);
+    expect(controller.filters.state, selected.state);
+    expect(controller.results, isNotEmpty);
+    expect(
+      controller.results.every((property) => property.city == selected.city),
+      isTrue,
+    );
+  });
 }

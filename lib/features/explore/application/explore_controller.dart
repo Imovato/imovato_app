@@ -167,7 +167,7 @@ class ExploreController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCidade(LocationOption value) {
+  Future<void> setCidade(LocationOption value) async {
     _cidade = value.label;
 
     _filters = _filters.copyWith(
@@ -177,7 +177,7 @@ class ExploreController extends ChangeNotifier {
 
     notifyListeners();
 
-    searchAccommodations();
+    await searchAccommodations();
   }
 
   /// Carrega as regiões existentes nos imóveis publicados pelo backend.

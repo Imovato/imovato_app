@@ -41,7 +41,8 @@ class ExplorePage extends ConsumerWidget {
     );
 
     if (selected != null && context.mounted) {
-      controller.setCidade(selected);
+      await controller.setCidade(selected);
+      if (!context.mounted) return;
       Navigator.pushReplacementNamed(context, Routes.buscar);
     }
   }

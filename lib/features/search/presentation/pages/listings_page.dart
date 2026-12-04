@@ -44,8 +44,7 @@ class _ListingsPageState extends ConsumerState<ListingsPage> {
     );
 
     if (selected != null && context.mounted) {
-      controller.setCidade(selected);
-      Navigator.pushReplacementNamed(context, Routes.buscar);
+      await controller.setCidade(selected);
     }
   }
 
