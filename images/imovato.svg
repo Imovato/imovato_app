@@ -16,67 +16,6 @@
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
-  <defs
-     id="defs1" />
-  <sodipodi:namedview
-     id="namedview1"
-     pagecolor="#ffffff"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
-     inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="0.57826521"
-     inkscape:cx="19.887069"
-     inkscape:cy="333.75689"
-     inkscape:window-width="3440"
-     inkscape:window-height="1371"
-     inkscape:window-x="0"
-     inkscape:window-y="0"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="g1"
-     inkscape:export-bgcolor="#ffffffff"
-     showguides="true">
-    <inkscape:page
-       x="0"
-       y="0"
-       width="1080"
-       height="1080"
-       id="page3"
-       margin="0"
-       bleed="0" />
-    <sodipodi:guide
-       position="25.000027,1030"
-       orientation="0,-1"
-       id="guide2"
-       inkscape:locked="false" />
-    <sodipodi:guide
-       position="50.000027,1030"
-       orientation="1,0"
-       id="guide3"
-       inkscape:locked="false" />
-    <sodipodi:guide
-       position="1030,1055"
-       orientation="1,0"
-       id="guide4"
-       inkscape:locked="false" />
-    <sodipodi:guide
-       position="1055,50"
-       orientation="0,-1"
-       id="guide5"
-       inkscape:locked="false" />
-    <sodipodi:guide
-       position="100.00003,1055"
-       orientation="1,0"
-       id="guide6"
-       inkscape:locked="false" />
-    <sodipodi:guide
-       position="980.00003,1055"
-       orientation="1,0"
-       id="guide7"
-       inkscape:locked="false" />
-  </sodipodi:namedview>
   <g
      inkscape:groupmode="layer"
      inkscape:label="Image"
