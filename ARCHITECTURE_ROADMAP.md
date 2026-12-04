@@ -7,7 +7,7 @@ slice should remain small enough to review, test, and commit independently.
 
 ## Current status
 
-- Current slice: Architecture Slice 0 — documentation baseline
+- Current slice: Architecture Slice 2 — authentication and session boundary
 - Status: Complete
 - Riverpod migration: complete; see [RIVERPOD_MIGRATION.md](RIVERPOD_MIGRATION.md)
 
@@ -53,12 +53,16 @@ slice should remain small enough to review, test, and commit independently.
 
 ### Slice 1 — Configuration and infrastructure foundation
 
-- [ ] Add typed runtime configuration with safe defaults.
-- [ ] Introduce an injectable `http.Client` and one API client boundary.
-- [ ] Add typed API failures and a logging abstraction.
-- [ ] Move infrastructure primitives into `lib/core` without changing feature
+- [x] Add typed runtime configuration with safe defaults.
+- [x] Introduce an injectable `http.Client` and one API client boundary.
+- [x] Add typed API failures and a logging abstraction.
+- [x] Move infrastructure primitives into `lib/core` without changing feature
   behavior.
-- [ ] Add unit tests for configuration, API errors, and client behavior.
+- [x] Add unit tests for configuration, API errors, client behavior, and provider
+  composition.
+
+Verification: focused infrastructure tests and the full `flutter test` suite pass;
+new infrastructure files and `lib/main.dart` analyze cleanly.
 
 ### Slice 2 — Authentication and session boundary
 
