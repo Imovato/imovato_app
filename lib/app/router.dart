@@ -76,16 +76,3 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
 
   return null;
 }
-
-class _StubPage extends StatelessWidget {
-  final String title;
-  const _StubPage({required this.title, super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Center(child: Text('Em construção')),
-    );
-  }
-}

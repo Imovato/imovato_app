@@ -42,9 +42,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
   String? _currentUserId;
   String? _currentUserEmail;
   List<Map<String, dynamic>> _pendingInvites = [];
-  bool _pendingLoaded = false;
   int? _guestCount;
-  bool _guestCountLoaded = false;
 
   bool get _isDemoReservation => widget.reservation.id.startsWith('DEMO-');
 
@@ -294,13 +292,9 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
     try {
       final data = await _inviteService.getPendingInvites();
       if (!mounted) return;
-      setState(() {
-        _pendingInvites = data;
-        _pendingLoaded = true;
-      });
+      setState(() => _pendingInvites = data);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _pendingLoaded = true);
     }
   }
 
@@ -309,16 +303,13 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
       final count = await _bookingService.getGuestCount(widget.reservation.id);
       if (!mounted) return;
       final normalized = (count != null && count > 0) ? count : null;
-      setState(() {
-        _guestCount = normalized;
-        _guestCountLoaded = true;
-      });
+      setState(() => _guestCount = normalized);
       if (normalized != null) {
         _sharedBookingCtrl.setParticipantsOverride(normalized);
       }
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _guestCountLoaded = true);
+      // A missing guest count does not prevent the reservation view from
+      // rendering; local participant state remains authoritative.
     }
   }
 
@@ -480,9 +471,6 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
         pendingMatch.isNotEmpty ? _extractShareAmount(pendingMatch) : null;
     final guestAmount =
         _resolveGuestAmount(reservation, currentInvite, pendingShare);
-    final participantsLabel = _guestCountLoaded && _guestCount != null
-        ? '${_guestCount!} pessoas'
-        : '${_sharedBookingCtrl.totalParticipants} pessoas';
     final isSharedReservation = reservation.isColiving ||
         pendingMatch.isNotEmpty ||
         _guestCount != null;
@@ -742,7 +730,6 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
                     if ((reservation.status ==
                             ReservationStatus.awaitingPayment) ||
                         (isGuestView &&
-                            currentInvite != null &&
                             _canGuestPay(reservation, currentInvite))) ...[
                       FilledButton(
                         onPressed: (_isProcessingPayment || _paymentDone)
