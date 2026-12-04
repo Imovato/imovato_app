@@ -4,15 +4,15 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
 import '../../../../app/utils/br_currency.dart';
 
-class ValorTotalSheet extends StatefulWidget {
+class TotalValueSheet extends StatefulWidget {
   final double initialValue;
-  const ValorTotalSheet({super.key, required this.initialValue});
+  const TotalValueSheet({super.key, required this.initialValue});
 
   @override
-  State<ValorTotalSheet> createState() => _ValorTotalSheetState();
+  State<TotalValueSheet> createState() => _TotalValueSheetState();
 }
 
-class _ValorTotalSheetState extends State<ValorTotalSheet> {
+class _TotalValueSheetState extends State<TotalValueSheet> {
   late double value;
 
   @override

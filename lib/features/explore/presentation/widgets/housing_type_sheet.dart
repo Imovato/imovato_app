@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
-class TipoMoradiaSheet extends StatefulWidget {
+class HousingTypeSheet extends StatefulWidget {
   final String? initialValue;
-  const TipoMoradiaSheet({super.key, this.initialValue});
+  const HousingTypeSheet({super.key, this.initialValue});
 
   @override
-  State<TipoMoradiaSheet> createState() => _TipoMoradiaSheetState();
+  State<HousingTypeSheet> createState() => _HousingTypeSheetState();
 }
 
-class _TipoMoradiaSheetState extends State<TipoMoradiaSheet> {
+class _HousingTypeSheetState extends State<HousingTypeSheet> {
   String? _selected;
 
   @override

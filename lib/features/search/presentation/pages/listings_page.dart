@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
-import 'package:imovato_app/features/explore/presentation/widgets/localizacao_sheet.dart';
+import 'package:imovato_app/features/explore/presentation/widgets/location_picker_sheet.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
 
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
 import '../../../explore/application/explore_controller.dart';
 import '../../../explore/application/explore_providers.dart';
-import '../../../explore/presentation/widgets/filtro_busca_sheet.dart';
+import '../../../explore/presentation/widgets/search_filter_sheet.dart';
 import '../widgets/property_card.dart';
 
 class ListingsPage extends ConsumerStatefulWidget {
@@ -53,12 +53,12 @@ class _ListingsPageState extends ConsumerState<ListingsPage> {
   Future<void> _openFiltroModal(BuildContext context) async {
     final controller = ref.read(exploreControllerProvider);
     final filters = controller.filters;
-    final result = await showModalBottomSheet<FiltroBuscaResult>(
+    final result = await showModalBottomSheet<SearchFilterResult>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => FiltroBuscaSheet(
-              initial: FiltroBuscaResult(
+        builder: (_) => SearchFilterSheet(
+              initial: SearchFilterResult(
                 priceMin: filters.priceMin,
                 priceMax: filters.priceMax,
                 accommodationType: filters.accommodationType,

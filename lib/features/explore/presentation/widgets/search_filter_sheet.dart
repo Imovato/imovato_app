@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
-class FiltroBuscaResult {
+class SearchFilterResult {
   final double? priceMin;
   final double? priceMax;
   final String? accommodationType;
@@ -11,7 +11,7 @@ class FiltroBuscaResult {
   final bool? allowsChildren;
   final bool? isSharedHosting;
 
-  const FiltroBuscaResult({
+  const SearchFilterResult({
     this.priceMin,
     this.priceMax,
     this.accommodationType,
@@ -22,19 +22,19 @@ class FiltroBuscaResult {
   });
 }
 
-class FiltroBuscaSheet extends StatefulWidget {
-  final FiltroBuscaResult? initial;
+class SearchFilterSheet extends StatefulWidget {
+  final SearchFilterResult? initial;
 
-  const FiltroBuscaSheet({
+  const SearchFilterSheet({
     super.key,
     this.initial,
   });
 
   @override
-  State<FiltroBuscaSheet> createState() => _FiltroBuscaSheetState();
+  State<SearchFilterSheet> createState() => _SearchFilterSheetState();
 }
 
-class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
+class _SearchFilterSheetState extends State<SearchFilterSheet> {
   late double _priceMin;
   late double _priceMax;
   String? _accommodationType;
@@ -383,10 +383,10 @@ class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
                               _priceMaxController.clear();
                             });
 
-                            // Retornar resultado vazio para limpar os filtros no controller
+                            // Return an empty result to clear controller filters.
                             Navigator.pop(
                               context,
-                              const FiltroBuscaResult(
+                              const SearchFilterResult(
                                 priceMin: null,
                                 priceMax: null,
                                 accommodationType: null,
@@ -423,7 +423,7 @@ class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
                                   double.tryParse(_priceMaxController.text);
                             }
 
-                            final result = FiltroBuscaResult(
+                            final result = SearchFilterResult(
                               priceMin: finalPriceMin,
                               priceMax: finalPriceMax,
                               accommodationType: _accommodationType,

@@ -8,8 +8,8 @@ import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
 import '../../application/explore_controller.dart';
 import '../../application/explore_providers.dart';
-import '../widgets/filtro_busca_sheet.dart';
-import '../widgets/localizacao_sheet.dart';
+import '../widgets/search_filter_sheet.dart';
+import '../widgets/location_picker_sheet.dart';
 
 /// Página inicial de descoberta. Os filtros e resultados vivem na aba Buscar.
 class ExplorePage extends ConsumerWidget {
@@ -52,12 +52,12 @@ class ExplorePage extends ConsumerWidget {
   Future<void> _openFilters(BuildContext context, WidgetRef ref) async {
     final controller = ref.read(exploreControllerProvider);
     final filters = controller.filters;
-    final result = await showModalBottomSheet<FiltroBuscaResult>(
+    final result = await showModalBottomSheet<SearchFilterResult>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => FiltroBuscaSheet(
-              initial: FiltroBuscaResult(
+        builder: (_) => SearchFilterSheet(
+              initial: SearchFilterResult(
                 priceMin: filters.priceMin,
                 priceMax: filters.priceMax,
                 accommodationType: filters.accommodationType,

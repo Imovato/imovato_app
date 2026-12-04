@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:imovato_app/features/explore/presentation/widgets/localizacao_sheet.dart';
+import 'package:imovato_app/features/explore/presentation/widgets/location_picker_sheet.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
 
 void main() {
