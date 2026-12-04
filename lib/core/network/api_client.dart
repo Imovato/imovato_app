@@ -74,7 +74,9 @@ class ApiClient {
         ..headers.addAll(requestHeaders)
         ..body = body?.toString() ?? '';
       final streamedResponse = await _httpClient.send(request);
-      final response = await http.Response.fromStream(streamedResponse);
+      final response = _ensureUtf8Json(
+        await http.Response.fromStream(streamedResponse),
+      );
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw ApiException.http(
           statusCode: response.statusCode,
@@ -98,5 +100,30 @@ class ApiClient {
     }
     final normalizedPath = path.startsWith('/') ? path.substring(1) : path;
     return _config.baseUri.resolve(normalizedPath);
+  }
+
+  /// The API returns UTF-8 JSON without a charset parameter. The `http`
+  /// package otherwise falls back to Latin-1, which corrupts Portuguese
+  /// characters such as `ã`, `ç`, and `é`.
+  http.Response _ensureUtf8Json(http.Response response) {
+    final contentType = response.headers['content-type'];
+    if (contentType == null ||
+        !contentType.toLowerCase().startsWith('application/json') ||
+        contentType.toLowerCase().contains('charset=')) {
+      return response;
+    }
+
+    return http.Response.bytes(
+      response.bodyBytes,
+      response.statusCode,
+      request: response.request,
+      headers: {
+        ...response.headers,
+        'content-type': '$contentType; charset=utf-8',
+      },
+      isRedirect: response.isRedirect,
+      persistentConnection: response.persistentConnection,
+      reasonPhrase: response.reasonPhrase,
+    );
   }
 }

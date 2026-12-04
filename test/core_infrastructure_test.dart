@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -59,6 +60,24 @@ void main() {
       expect(response.statusCode, 200);
       expect(request.url, Uri.parse('https://api.example.com/v1/properties'));
       expect(request.headers['accept'], 'application/json');
+    });
+
+    test('decodes charset-less JSON as UTF-8', () async {
+      final apiClient = ApiClient(
+        config: const AppConfig(apiBaseUrl: 'https://api.example.com'),
+        httpClient: MockClient((_) async {
+          return http.Response.bytes(
+            utf8.encode('{"city":"São Paulo","state":"São Paulo"}'),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+        logger: const NoopLogger(),
+      );
+
+      final response = await apiClient.get('/locations');
+
+      expect(response.body, '{"city":"São Paulo","state":"São Paulo"}');
     });
 
     test('converts HTTP failures into typed exceptions', () async {
