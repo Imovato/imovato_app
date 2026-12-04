@@ -80,7 +80,5 @@ should describe the role of a type (`AuthRepository`, `PropertyDto`,
 - The full suite, analyzer, and formatter are required before each focused
   architecture commit.
 
-See the [architecture roadmap](../../ARCHITECTURE_ROADMAP.md) for the ordered
-implementation slices and [ADRs](decisions/) for the decisions behind this
-structure.
+See the [ADRs](decisions/) for the decisions behind this structure.
 
