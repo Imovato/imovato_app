@@ -1,0 +1,116 @@
+# Architecture Improvement Roadmap
+
+Last updated: 2026-12-04
+
+This document is the execution tracker for the app architecture improvement. Each
+slice should remain small enough to review, test, and commit independently.
+
+## Current status
+
+- Current slice: Architecture Slice 0 — documentation baseline
+- Status: Complete
+- Riverpod migration: complete; see [RIVERPOD_MIGRATION.md](RIVERPOD_MIGRATION.md)
+
+## Baseline findings
+
+- Riverpod is the application state-management solution and the legacy Provider
+  dependency has been removed.
+- Feature folders already exist, but responsibilities are mixed between pages,
+  controllers, services, and models.
+- Authentication, booking, and explore code still access infrastructure directly.
+- HTTP configuration and error handling are not centralized.
+- Explore/search contain duplicated property models and placeholder data-layer
+  files that do not yet define useful boundaries.
+- Tests cover the migrated Riverpod state, but there are no explicit repository,
+  mapping, or application-flow contracts.
+
+## Architecture principles
+
+- Organize by feature first; keep each feature's domain, data, application, and
+  presentation responsibilities close together.
+- Keep domain models and business rules independent from Flutter and JSON.
+- Keep external systems behind typed clients, repositories, and adapters.
+- Compose dependencies in Riverpod providers rather than constructing them in
+  widgets or controllers.
+- Prefer small, reversible changes with focused tests and commits.
+- Keep implementation and documentation in English; preserve Portuguese product
+  copy shown to users.
+
+## Migration slices
+
+### Slice 0 — Documentation baseline
+
+- [x] Document the target architecture and dependency rules.
+- [x] Record the main architectural decisions as ADRs.
+- [x] Create this roadmap and link it from the project documentation.
+- [x] Remove obsolete architecture TODOs from `main.dart`.
+- [x] Normalize the Riverpod migration tracker.
+- [x] Run formatter and the full test suite.
+- [x] Verify the touched Dart entrypoint with the analyzer.
+- [x] Record the project-wide analyzer baseline: 211 existing info-level issues
+  remain outside this documentation slice and are tracked for Slice 7.
+- [x] Create a focused documentation commit.
+
+### Slice 1 — Configuration and infrastructure foundation
+
+- [ ] Add typed runtime configuration with safe defaults.
+- [ ] Introduce an injectable `http.Client` and one API client boundary.
+- [ ] Add typed API failures and a logging abstraction.
+- [ ] Move infrastructure primitives into `lib/core` without changing feature
+  behavior.
+- [ ] Add unit tests for configuration, API errors, and client behavior.
+
+### Slice 2 — Authentication and session boundary
+
+- [ ] Define an authentication repository contract.
+- [ ] Move storage and remote authentication behind data-layer implementations.
+- [ ] Expose session state through one Riverpod composition root.
+- [ ] Preserve login, registration, logout, and route-guard behavior.
+- [ ] Add repository and session-flow tests.
+
+### Slice 3 — Explore and search data boundary
+
+- [ ] Consolidate the property model and remove duplicate representations.
+- [ ] Define property DTOs and mappers at the data boundary.
+- [ ] Introduce repositories for locations, properties, and favorites.
+- [ ] Keep demo data as an explicit data source rather than a controller concern.
+- [ ] Add mapping, repository, and failure-state tests.
+
+### Slice 4 — Checkout and reservation data boundary
+
+- [ ] Define booking, reservation, and invitation repository contracts.
+- [ ] Move request/response mapping out of controllers and services.
+- [ ] Normalize loading, empty, success, and failure states.
+- [ ] Preserve reservation status updates and invitation flows.
+- [ ] Add contract and state-transition tests.
+
+### Slice 5 — Application/use-case organization
+
+- [ ] Replace feature controllers that contain multiple workflows with focused
+  application actions/use cases where that improves clarity.
+- [ ] Keep orchestration in application providers and business rules in domain.
+- [ ] Remove direct service construction from presentation code.
+- [ ] Add tests for the highest-value user journeys.
+
+### Slice 6 — Presentation composition and UX quality
+
+- [ ] Keep pages focused on composition and user interaction.
+- [ ] Extract reusable presentation state and widgets by feature.
+- [ ] Audit navigation, responsive layouts, and parent-data constraints.
+- [ ] Add widget tests for critical flows and error states.
+
+### Slice 7 — Quality gates and cleanup
+
+- [ ] Establish CI checks for format, analyzer, tests, and generated artifacts.
+- [ ] Remove obsolete compatibility code and empty placeholders.
+- [ ] Add lightweight architecture checks for forbidden dependencies.
+- [ ] Document local development, demo mode, and release configuration.
+
+## Definition of done for every slice
+
+- The slice has a clear scope and does not mix unrelated refactors.
+- Existing behavior is preserved unless the slice explicitly changes it.
+- Focused tests and the full test suite pass.
+- `dart format` and `flutter analyze` are clean for touched code.
+- The roadmap is updated and the result is committed with a focused message.
+
