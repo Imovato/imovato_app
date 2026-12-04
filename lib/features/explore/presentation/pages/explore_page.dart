@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
-import 'package:provider/provider.dart';
 
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
 import '../../application/explore_controller.dart';
-import '../widgets/filtro_busca_sheet.dart';
-import '../widgets/localizacao_sheet.dart';
+import '../../application/explore_providers.dart';
+import '../widgets/search_filter_sheet.dart';
+import '../widgets/location_picker_sheet.dart';
 
 /// Página inicial de descoberta. Os filtros e resultados vivem na aba Buscar.
-class ExplorePage extends StatelessWidget {
+class ExplorePage extends ConsumerWidget {
   const ExplorePage({super.key});
 
-  Future<void> _openLocation(BuildContext context) async {
-    final controller = context.read<ExploreController>();
+  Future<void> _openLocation(BuildContext context, WidgetRef ref) async {
+    final controller = ref.read(exploreControllerProvider);
     await controller.loadLocations();
     if (!context.mounted) return;
     if (controller.locations.isEmpty) {
@@ -32,28 +33,31 @@ class ExplorePage extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => LocalizacaoSheet(
-        cidades: controller.locations,
-        initialValue:
-            LocalizacaoSheet.findCity(controller.locations, controller.cidade),
+      builder: (_) => LocationPickerSheet(
+        locations: controller.locations,
+        initialValue: LocationPickerSheet.findLocation(
+          controller.locations,
+          controller.selectedLocationLabel,
+        ),
       ),
     );
 
     if (selected != null && context.mounted) {
-      controller.setCidade(selected);
+      await controller.setLocation(selected);
+      if (!context.mounted) return;
       Navigator.pushReplacementNamed(context, Routes.buscar);
     }
   }
 
-  Future<void> _openFilters(BuildContext context) async {
-    final filters = context.read<ExploreController>().filters;
-    final controller = context.read<ExploreController>();
-    final result = await showModalBottomSheet<FiltroBuscaResult>(
+  Future<void> _openFilters(BuildContext context, WidgetRef ref) async {
+    final controller = ref.read(exploreControllerProvider);
+    final filters = controller.filters;
+    final result = await showModalBottomSheet<SearchFilterResult>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => FiltroBuscaSheet(
-              initial: FiltroBuscaResult(
+        builder: (_) => SearchFilterSheet(
+              initial: SearchFilterResult(
                 priceMin: filters.priceMin,
                 priceMax: filters.priceMax,
                 accommodationType: filters.accommodationType,
@@ -85,7 +89,7 @@ class ExplorePage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -151,13 +155,13 @@ class ExplorePage extends StatelessWidget {
               icon: Icons.location_on_outlined,
               title: 'Escolha sua região',
               subtitle: 'Veja imóveis perto de onde você estuda',
-              onTap: () => _openLocation(context),
+              onTap: () => _openLocation(context, ref),
             ),
             _QuickAction(
               icon: Icons.tune_outlined,
               title: 'Defina suas preferências',
               subtitle: 'Preço, tipo de moradia e mais filtros',
-              onTap: () => _openFilters(context),
+              onTap: () => _openFilters(context, ref),
             ),
           ],
         ),

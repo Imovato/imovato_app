@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:imovato_app/core/logging/app_logger.dart';
+import 'package:imovato_app/core/providers/core_providers.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../domain/reservation.dart';
-import '../../application/reservations_controller.dart';
-import '../../application/booking_service.dart';
+import '../../../auth/application/auth_providers.dart';
+import '../../application/reservation_providers.dart';
 import '../../application/shared_booking_controller.dart';
-import '../../application/invite_service.dart';
+import '../../application/checkout_actions.dart';
 import '../../domain/booking_invite.dart';
-import '../../../../shared/services/auth_storage_service.dart';
+import '../../../auth/domain/auth_repository.dart';
 
-class ReservationStatusPage extends StatefulWidget {
+class ReservationStatusPage extends ConsumerStatefulWidget {
   final Reservation reservation;
 
   const ReservationStatusPage({
@@ -22,13 +24,15 @@ class ReservationStatusPage extends StatefulWidget {
   });
 
   @override
-  State<ReservationStatusPage> createState() => _ReservationStatusPageState();
+  ConsumerState<ReservationStatusPage> createState() =>
+      _ReservationStatusPageState();
 }
 
-class _ReservationStatusPageState extends State<ReservationStatusPage> {
-  final BookingService _bookingService = BookingService();
-  final AuthStorageService _authStorage = AuthStorageService();
-  final InviteService _inviteService = InviteService();
+class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
+  late final CheckoutActions _checkoutActions;
+  late final AppLogger _logger;
+  late final AuthStorage _authStorage;
+  late final InvitationActions _invitationActions;
   bool _isProcessingPayment = false;
   bool _isProcessingCheckIn = false;
   bool _paymentDone = false;
@@ -37,24 +41,29 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
   static const String _doorPassword = 'PORTA-5678';
 
   late final SharedBookingController _sharedBookingCtrl;
+  late final SharedBookingScope _sharedBookingScope;
   String? _currentUserId;
   String? _currentUserEmail;
   List<Map<String, dynamic>> _pendingInvites = [];
-  bool _pendingLoaded = false;
   int? _guestCount;
-  bool _guestCountLoaded = false;
 
   bool get _isDemoReservation => widget.reservation.id.startsWith('DEMO-');
 
   @override
   void initState() {
     super.initState();
+    _checkoutActions = ref.read(checkoutActionsProvider);
+    _invitationActions = ref.read(invitationActionsProvider);
+    _logger = ref.read(appLoggerProvider);
+    _authStorage = ref.read(authStorageProvider);
     final maxGuests = (widget.reservation.maxOccupancy - 1).clamp(0, 99);
-    _sharedBookingCtrl = SharedBookingController(
+    _sharedBookingScope = SharedBookingScope(
+      bookingId: widget.reservation.id,
       maxGuests: maxGuests,
-      inviteService: InviteService(),
     );
-    _sharedBookingCtrl.addListener(_onSharedBookingChanged);
+    _sharedBookingCtrl = ref.read(
+      sharedBookingControllerProvider(_sharedBookingScope),
+    );
     // Carrega o email do dono para bloquear auto-convite
     if (!_isDemoReservation) {
       _authStorage.getUserEmail().then((email) {
@@ -78,10 +87,10 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
     }
 
     // Garante que a reserva está no controller para que as atualizações de
-    // status reflitam na tela via context.watch<ReservationsController>()
+    // status reflitam na tela via Riverpod.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final controller = context.read<ReservationsController>();
+      final controller = ref.read(reservationsControllerProvider);
       if (controller.getReservationById(widget.reservation.id) == null) {
         controller.addReservation(widget.reservation);
       }
@@ -90,13 +99,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
 
   @override
   void dispose() {
-    _sharedBookingCtrl.removeListener(_onSharedBookingChanged);
-    _sharedBookingCtrl.dispose();
     super.dispose();
-  }
-
-  void _onSharedBookingChanged() {
-    if (mounted) setState(() {});
   }
 
   void _cancelReservation() {
@@ -117,14 +120,14 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
               Navigator.pop(ctx);
 
               try {
-                final success = await _bookingService.cancelBookingById(
+                final success = await _checkoutActions.cancel(
                   widget.reservation.id,
                 );
 
                 if (!mounted) return;
 
                 if (success) {
-                  final controller = context.read<ReservationsController>();
+                  final controller = ref.read(reservationsControllerProvider);
                   controller.removeReservation(widget.reservation.id);
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -163,11 +166,12 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
         throw Exception('Usuário não identificado. Faça login novamente.');
       }
 
-      print('\n💳 === INICIANDO PROCESSO DE PAGAMENTO ===');
-      print('🆔 Booking ID: ${widget.reservation.id}');
-      print('👤 User ID: $userId');
+      _logger.info('Starting payment flow');
+      _logger.debug(
+        'Payment details: booking=${widget.reservation.id}, userId=$userId',
+      );
 
-      final success = await _bookingService.confirmPayment(
+      final success = await _checkoutActions.confirmPayment(
         bookingId: widget.reservation.id,
         userId: userId,
       );
@@ -177,7 +181,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
       if (success) {
         setState(() => _paymentDone = true);
 
-        final controller = context.read<ReservationsController>();
+        final controller = ref.read(reservationsControllerProvider);
         final currentInvite = _findCurrentUserInvite();
         final isSharedFlow = widget.reservation.isColiving ||
             currentInvite != null ||
@@ -231,7 +235,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
         }
       }
     } catch (e) {
-      print('❌ ERRO ao processar pagamento: $e');
+      _logger.error('Payment flow failed', error: e);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -292,33 +296,27 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
 
   Future<void> _loadPendingInvites() async {
     try {
-      final data = await _inviteService.getPendingInvites();
+      final data = await _invitationActions.loadPending();
       if (!mounted) return;
-      setState(() {
-        _pendingInvites = data;
-        _pendingLoaded = true;
-      });
+      setState(() => _pendingInvites = data);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _pendingLoaded = true);
     }
   }
 
   Future<void> _loadGuestCount() async {
     try {
-      final count = await _bookingService.getGuestCount(widget.reservation.id);
+      final count =
+          await _checkoutActions.loadGuestCount(widget.reservation.id);
       if (!mounted) return;
       final normalized = (count != null && count > 0) ? count : null;
-      setState(() {
-        _guestCount = normalized;
-        _guestCountLoaded = true;
-      });
+      setState(() => _guestCount = normalized);
       if (normalized != null) {
         _sharedBookingCtrl.setParticipantsOverride(normalized);
       }
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _guestCountLoaded = true);
+      // A missing guest count does not prevent the reservation view from
+      // rendering; local participant state remains authoritative.
     }
   }
 
@@ -442,7 +440,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
         reservation.status == ReservationStatus.awaitingOthersPayment;
     final inviteOk = invite.status == InviteStatus.pending ||
         invite.status == InviteStatus.accepted;
-    return statusOk && inviteOk;
+    return statusOk && inviteOk && !invite.isPaid;
   }
 
   double _resolveGuestAmount(Reservation reservation,
@@ -459,12 +457,13 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
     final textTheme = Theme.of(context).textTheme;
 
     // Buscar a reserva atualizada do controller
-    final controller = context.watch<ReservationsController>();
+    final controller = ref.watch(reservationsControllerProvider);
+    ref.watch(sharedBookingControllerProvider(_sharedBookingScope));
     final reservation = controller.getReservationById(widget.reservation.id) ??
         widget.reservation;
 
     final currentInvite = _findCurrentUserInvite();
-    final isGuestView = currentInvite != null;
+    final isGuestView = currentInvite != null && !currentInvite.isOwner;
     final pendingMatch = _pendingInvites.firstWhere(
       (invite) {
         final bookingId = _extractBookingId(invite);
@@ -479,9 +478,6 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
         pendingMatch.isNotEmpty ? _extractShareAmount(pendingMatch) : null;
     final guestAmount =
         _resolveGuestAmount(reservation, currentInvite, pendingShare);
-    final participantsLabel = _guestCountLoaded && _guestCount != null
-        ? '${_guestCount!} pessoas'
-        : '${_sharedBookingCtrl.totalParticipants} pessoas';
     final isSharedReservation = reservation.isColiving ||
         pendingMatch.isNotEmpty ||
         _guestCount != null;
@@ -641,13 +637,10 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
             // ── Seção de convidados coliving ──────────────────────────
             if (reservation.isColiving &&
                 reservation.status != ReservationStatus.cancelled)
-              ChangeNotifierProvider<SharedBookingController>.value(
-                value: _sharedBookingCtrl,
-                child: _ColivingInviteSection(
-                  reservation: reservation,
-                  sharedCtrl: _sharedBookingCtrl,
-                  readOnly: isGuestView,
-                ),
+              _ColivingInviteSection(
+                reservation: reservation,
+                scope: _sharedBookingScope,
+                readOnly: isGuestView,
               ),
 
             // Pagamento do convidado
@@ -744,7 +737,6 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
                     if ((reservation.status ==
                             ReservationStatus.awaitingPayment) ||
                         (isGuestView &&
-                            currentInvite != null &&
                             _canGuestPay(reservation, currentInvite))) ...[
                       FilledButton(
                         onPressed: (_isProcessingPayment || _paymentDone)
@@ -1062,22 +1054,24 @@ class _TimelineStep {
 // Painel de convidados coliving
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _ColivingInviteSection extends StatefulWidget {
+class _ColivingInviteSection extends ConsumerStatefulWidget {
   final Reservation reservation;
-  final SharedBookingController sharedCtrl;
+  final SharedBookingScope scope;
   final bool readOnly;
 
   const _ColivingInviteSection({
     required this.reservation,
-    required this.sharedCtrl,
+    required this.scope,
     this.readOnly = false,
   });
 
   @override
-  State<_ColivingInviteSection> createState() => _ColivingInviteSectionState();
+  ConsumerState<_ColivingInviteSection> createState() =>
+      _ColivingInviteSectionState();
 }
 
-class _ColivingInviteSectionState extends State<_ColivingInviteSection> {
+class _ColivingInviteSectionState
+    extends ConsumerState<_ColivingInviteSection> {
   final _emailCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
@@ -1092,194 +1086,182 @@ class _ColivingInviteSectionState extends State<_ColivingInviteSection> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
 
-    return ChangeNotifierProvider<SharedBookingController>.value(
-      value: widget.sharedCtrl,
-      child: Consumer<SharedBookingController>(
-        builder: (context, ctrl, _) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                Row(
-                  children: [
-                    Icon(Icons.people_alt_outlined,
-                        color: scheme.primary, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Participantes da hospedagem',
-                      style: text.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: ImovatoSpacing.xxs),
-                Text(
-                  widget.readOnly
-                      ? 'Veja quem participa da reserva'
-                      : 'Convide até ${ctrl.maxGuests} pessoas para dividir o custo',
-                  style:
-                      text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: 12),
+    final ctrl = ref.watch(sharedBookingControllerProvider(widget.scope));
 
-                // Lista de convidados já adicionados
-                if (ctrl.guests.isNotEmpty) ...[
-                  ...ctrl.guests.map((g) => _GuestTile(
-                        guest: g,
-                        // perPersonAmount: ctrl.perPersonAmount(widget.reservation.totalPrice),
-                        onRemove: widget.readOnly
-                            ? () {}
-                            : () => ctrl.removeGuest(g.guestEmail),
-                        scheme: scheme,
-                        text: text,
-                        readOnly: widget.readOnly,
-                      )),
-                  const SizedBox(height: ImovatoSpacing.xs),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            children: [
+              Icon(Icons.people_alt_outlined, color: scheme.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Participantes da hospedagem',
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: ImovatoSpacing.xxs),
+          Text(
+            widget.readOnly
+                ? 'Veja quem participa da reserva'
+                : 'Convide até ${ctrl.maxGuests} pessoas para dividir o custo',
+            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
 
-                  // Resumo da divisão (apenas para o dono)
-                  // if (!widget.readOnly) ...[
-                  //   Container(
-                  //     padding: const EdgeInsets.all(12),
-                  //     decoration: BoxDecoration(
-                  //       color: scheme.primaryContainer.withOpacity(0.4),
-                  //       borderRadius: ImovatoBorderRadius.circular(ImovatoBorderRadius.md),
-                  //     ),
-                  //     child: Row(
-                  //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //       children: [
-                  //         Expanded(
-                  //           child: Column(
-                  //             crossAxisAlignment: CrossAxisAlignment.start,
-                  //             children: [
-                  //               Text(
-                  //                 'Sua parte (${ctrl.totalParticipants} pessoas)',
-                  //                 style: text.bodySmall,
-                  //                 overflow: TextOverflow.ellipsis,
-                  //               ),
-                  //               Text(
-                  //                 formatBRL0(ctrl.ownerAmount(widget.reservation.totalPrice)),
-                  //                 style: text.titleMedium?.copyWith(
-                  //                     fontWeight: FontWeight.bold,
-                  //                     color: scheme.primary),
-                  //               ),
-                  //             ],
-                  //           ),
-                  //         ),
-                  //         const SizedBox(width: 8),
-                  //         Text(
-                  //           'Total:\n${formatBRL0(widget.reservation.totalPrice)}',
-                  //           textAlign: TextAlign.right,
-                  //           style: text.bodySmall?.copyWith(
-                  //             color: Colors.black45,
-                  //             decoration: TextDecoration.lineThrough,
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     ),
-                  //   ),
-                  //   const SizedBox(height: 12),
-                  // ],
-                ],
+          // Lista de convidados já adicionados
+          if (ctrl.guests.isNotEmpty) ...[
+            ...ctrl.guests.map((g) => _GuestTile(
+                  guest: g,
+                  // perPersonAmount: ctrl.perPersonAmount(widget.reservation.totalPrice),
+                  onRemove: widget.readOnly
+                      ? () {}
+                      : () => ctrl.removeGuest(g.guestEmail),
+                  scheme: scheme,
+                  text: text,
+                  readOnly: widget.readOnly,
+                )),
+            const SizedBox(height: ImovatoSpacing.xs),
 
-                // Erro
-                if (ctrl.error != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: scheme.errorContainer.withValues(alpha: 0.45),
-                      borderRadius:
-                          ImovatoBorderRadius.circular(ImovatoBorderRadius.sm),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.error_outline,
-                            color: scheme.error, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(ctrl.error!,
-                              style: text.bodySmall
-                                  ?.copyWith(color: scheme.onErrorContainer)),
-                        ),
-                      ],
-                    ),
+            // Resumo da divisão (apenas para o dono)
+            // if (!widget.readOnly) ...[
+            //   Container(
+            //     padding: const EdgeInsets.all(12),
+            //     decoration: BoxDecoration(
+            //       color: scheme.primaryContainer.withOpacity(0.4),
+            //       borderRadius: ImovatoBorderRadius.circular(ImovatoBorderRadius.md),
+            //     ),
+            //     child: Row(
+            //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //       children: [
+            //         Expanded(
+            //           child: Column(
+            //             crossAxisAlignment: CrossAxisAlignment.start,
+            //             children: [
+            //               Text(
+            //                 'Sua parte (${ctrl.totalParticipants} pessoas)',
+            //                 style: text.bodySmall,
+            //                 overflow: TextOverflow.ellipsis,
+            //               ),
+            //               Text(
+            //                 formatBRL0(ctrl.ownerAmount(widget.reservation.totalPrice)),
+            //                 style: text.titleMedium?.copyWith(
+            //                     fontWeight: FontWeight.bold,
+            //                     color: scheme.primary),
+            //               ),
+            //             ],
+            //           ),
+            //         ),
+            //         const SizedBox(width: 8),
+            //         Text(
+            //           'Total:\n${formatBRL0(widget.reservation.totalPrice)}',
+            //           textAlign: TextAlign.right,
+            //           style: text.bodySmall?.copyWith(
+            //             color: Colors.black45,
+            //             decoration: TextDecoration.lineThrough,
+            //           ),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            //   const SizedBox(height: 12),
+            // ],
+          ],
+
+          // Erro
+          if (ctrl.error != null) ...[
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: scheme.errorContainer.withValues(alpha: 0.45),
+                borderRadius:
+                    ImovatoBorderRadius.circular(ImovatoBorderRadius.sm),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: scheme.error, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(ctrl.error!,
+                        style: text.bodySmall
+                            ?.copyWith(color: scheme.onErrorContainer)),
                   ),
-                  const SizedBox(height: 12),
                 ],
-
-                // Campo de e-mail + botão (apenas dono)
-                if (!widget.readOnly && ctrl.guests.length < ctrl.maxGuests)
-                  Form(
-                    key: _formKey,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _emailCtrl,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: InputDecoration(
-                              hintText: 'E-mail do convidado',
-                              prefixIcon:
-                                  const Icon(Icons.email_outlined, size: 20),
-                              border: OutlineInputBorder(
-                                  borderRadius: ImovatoBorderRadius.circular(
-                                      ImovatoBorderRadius.md)),
-                              isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 12),
-                            ),
-                            validator: (v) {
-                              if (v == null || v.trim().isEmpty)
-                                return 'Informe o e-mail';
-                              if (!v.contains('@')) return 'E-mail inválido';
-                              return null;
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        FilledButton(
-                          onPressed:
-                              ctrl.isLoading ? null : () => _addGuest(ctrl),
-                          style: FilledButton.styleFrom(
-                              minimumSize: const Size(48, 48),
-                              padding: EdgeInsets.zero),
-                          child: ctrl.isLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white))
-                              : const Icon(Icons.person_add_alt_1_outlined),
-                        ),
-                      ],
-                    ),
-                  )
-                else if (!widget.readOnly)
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHighest,
-                      borderRadius:
-                          ImovatoBorderRadius.circular(ImovatoBorderRadius.sm),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.check_circle_outline,
-                            size: 16, color: scheme.primary),
-                        const SizedBox(width: 8),
-                        Text('Limite de convidados atingido',
-                            style: text.bodySmall),
-                      ],
-                    ),
-                  ),
-
-                const SizedBox(height: 20),
-                const Divider(),
-              ],
+              ),
             ),
-          );
-        },
+            const SizedBox(height: 12),
+          ],
+
+          // Campo de e-mail + botão (apenas dono)
+          if (!widget.readOnly && ctrl.guests.length < ctrl.maxGuests)
+            Form(
+              key: _formKey,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        hintText: 'E-mail do convidado',
+                        prefixIcon: const Icon(Icons.email_outlined, size: 20),
+                        border: OutlineInputBorder(
+                            borderRadius: ImovatoBorderRadius.circular(
+                                ImovatoBorderRadius.md)),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 12),
+                      ),
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty)
+                          return 'Informe o e-mail';
+                        if (!v.contains('@')) return 'E-mail inválido';
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: ctrl.isLoading ? null : () => _addGuest(ctrl),
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: EdgeInsets.zero),
+                    child: ctrl.isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.person_add_alt_1_outlined),
+                  ),
+                ],
+              ),
+            )
+          else if (!widget.readOnly)
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius:
+                    ImovatoBorderRadius.circular(ImovatoBorderRadius.sm),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.check_circle_outline,
+                      size: 16, color: scheme.primary),
+                  const SizedBox(width: 8),
+                  Text('Limite de convidados atingido', style: text.bodySmall),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 20),
+          const Divider(),
+        ],
       ),
     );
   }
@@ -1370,6 +1352,14 @@ class _GuestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final guestName = guest.guestName?.toString().trim() ?? '';
+    final guestEmail = guest.guestEmail?.toString().trim() ?? '';
+    final displayName = guestName.isNotEmpty
+        ? guestName
+        : guestEmail.isNotEmpty
+            ? guestEmail
+            : 'Convidado';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1383,7 +1373,7 @@ class _GuestTile extends StatelessWidget {
             radius: 18,
             backgroundColor: scheme.primaryContainer,
             child: Text(
-              (guest.guestName ?? guest.guestEmail)[0].toUpperCase(),
+              displayName[0].toUpperCase(),
               style: TextStyle(
                   color: scheme.onPrimaryContainer,
                   fontWeight: FontWeight.bold),
@@ -1395,10 +1385,17 @@ class _GuestTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  guest.guestName ?? guest.guestEmail,
+                  displayName,
                   style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  guest.isPaid ? 'Pagamento confirmado' : 'Pagamento pendente',
+                  style: text.bodySmall?.copyWith(
+                    color:
+                        guest.isPaid ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
                 ),
                 // Text(
                 //   // formatBRL0(perPersonAmount),

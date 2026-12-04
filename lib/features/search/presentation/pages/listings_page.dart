@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:imovato_app/core/providers/core_providers.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
-import 'package:imovato_app/features/explore/presentation/widgets/localizacao_sheet.dart';
+import 'package:imovato_app/features/explore/presentation/widgets/location_picker_sheet.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
-import 'package:provider/provider.dart';
 
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
 import '../../../explore/application/explore_controller.dart';
-import '../../../explore/presentation/widgets/filtro_busca_sheet.dart';
+import '../../../explore/application/explore_providers.dart';
+import '../../../explore/presentation/widgets/search_filter_sheet.dart';
 import '../widgets/property_card.dart';
 
-class ListingsPage extends StatefulWidget {
+class ListingsPage extends ConsumerStatefulWidget {
   const ListingsPage({super.key});
   @override
-  State<ListingsPage> createState() => _ListingsPageState();
+  ConsumerState<ListingsPage> createState() => _ListingsPageState();
 }
 
-class _ListingsPageState extends State<ListingsPage> {
+class _ListingsPageState extends ConsumerState<ListingsPage> {
   Future<void> _openLocation(BuildContext context) async {
-    final controller = context.read<ExploreController>();
+    final controller = ref.read(exploreControllerProvider);
     await controller.loadLocations();
     if (!context.mounted) return;
     if (controller.locations.isEmpty) {
@@ -35,27 +37,29 @@ class _ListingsPageState extends State<ListingsPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => LocalizacaoSheet(
-        cidades: controller.locations,
-        initialValue:
-            LocalizacaoSheet.findCity(controller.locations, controller.cidade),
+      builder: (_) => LocationPickerSheet(
+        locations: controller.locations,
+        initialValue: LocationPickerSheet.findLocation(
+          controller.locations,
+          controller.selectedLocationLabel,
+        ),
       ),
     );
 
     if (selected != null && context.mounted) {
-      controller.setCidade(selected);
-      Navigator.pushReplacementNamed(context, Routes.buscar);
+      await controller.setLocation(selected);
     }
   }
 
   Future<void> _openFiltroModal(BuildContext context) async {
-    final filters = context.read<ExploreController>().filters;
-    final result = await showModalBottomSheet<FiltroBuscaResult>(
+    final controller = ref.read(exploreControllerProvider);
+    final filters = controller.filters;
+    final result = await showModalBottomSheet<SearchFilterResult>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => FiltroBuscaSheet(
-              initial: FiltroBuscaResult(
+        builder: (_) => SearchFilterSheet(
+              initial: SearchFilterResult(
                 priceMin: filters.priceMin,
                 priceMax: filters.priceMax,
                 accommodationType: filters.accommodationType,
@@ -75,9 +79,6 @@ class _ListingsPageState extends State<ListingsPage> {
           result.allowsPets == null &&
           result.allowsChildren == null &&
           result.isSharedHosting == null;
-
-      // Atualizar os filtros no controller
-      final controller = context.read<ExploreController>();
 
       if (isCleared) {
         // Se limpo, reseta os filtros no controller
@@ -105,14 +106,16 @@ class _ListingsPageState extends State<ListingsPage> {
       // Realizar a busca com os novos filtros
       await controller.searchAccommodations();
 
-      debugPrint(
-        'FILTROS -> ${isCleared ? "LIMPO" : "priceMin=${result.priceMin} | priceMax=${result.priceMax} | accommodationType=${result.accommodationType} | maxOccupancy=${result.maxOccupancy} | allowsPets=${result.allowsPets} | allowsChildren=${result.allowsChildren} | isSharedHosting=${result.isSharedHosting}"}',
-      );
+      ref.read(appLoggerProvider).debug(
+            'FILTROS -> ${isCleared ? "LIMPO" : "priceMin=${result.priceMin} | priceMax=${result.priceMax} | accommodationType=${result.accommodationType} | maxOccupancy=${result.maxOccupancy} | allowsPets=${result.allowsPets} | allowsChildren=${result.allowsChildren} | isSharedHosting=${result.isSharedHosting}"}',
+          );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = ref.watch(exploreControllerProvider);
+
     return Scaffold(
       appBar: ImovatoAppBar(
         title: 'Buscar imóveis',
@@ -122,50 +125,48 @@ class _ListingsPageState extends State<ListingsPage> {
           onPressed: () => _openFiltroModal(context),
           icon: const Icon(Icons.tune_outlined),
         ),
-        location: context.watch<ExploreController>().cidade.isEmpty
+        location: controller.selectedLocationLabel.isEmpty
             ? null
-            : context.watch<ExploreController>().cidade,
+            : controller.selectedLocationLabel,
         onLocationTap: () => _openLocation(context),
       ),
-      body: Consumer<ExploreController>(
-        builder: (context, c, _) {
-          if (c.isLoading) {
+      body: Builder(
+        builder: (context) {
+          if (controller.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (c.error != null) {
-            return Center(child: Text('Erro: ${c.error}'));
+          if (controller.error != null) {
+            return Center(child: Text('Erro: ${controller.error}'));
           }
 
-          final items = c.results;
+          final items = controller.results;
 
           if (items.isEmpty) {
             return const Center(child: Text('Nenhum imóvel encontrado'));
           }
 
-          return Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(ImovatoSpacing.sm),
-              itemCount: items.length,
-              itemBuilder: (context, i) {
-                final item = items[i];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: ImovatoSpacing.sm),
-                  child: InkWell(
-                    onTap: () => Navigator.pushNamed(
-                        context, Routes.propertyDetails,
-                        arguments: item),
-                    child: PropertyCard(
-                      data: item,
-                      onToggleFavorite: (fav) {
-                        context
-                            .read<ExploreController>()
-                            .toggleFavoriteById(item.id, fav);
-                      },
-                    ),
+          return ListView.builder(
+            padding: const EdgeInsets.all(ImovatoSpacing.sm),
+            itemCount: items.length,
+            itemBuilder: (context, i) {
+              final item = items[i];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: ImovatoSpacing.sm),
+                child: InkWell(
+                  onTap: () => Navigator.pushNamed(
+                      context, Routes.propertyDetails,
+                      arguments: item),
+                  child: PropertyCard(
+                    data: item,
+                    onToggleFavorite: (fav) {
+                      ref
+                          .read(exploreControllerProvider)
+                          .toggleFavoriteById(item.id, fav);
+                    },
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           );
         },
       ),

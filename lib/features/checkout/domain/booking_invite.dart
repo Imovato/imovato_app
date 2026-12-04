@@ -1,9 +1,9 @@
 /// Representa o status de um convite de reserva compartilhada
 enum InviteStatus {
-  pending,   // Aguardando resposta
-  accepted,  // Aceito
-  declined,  // Recusado
-  expired,   // Expirado (3 dias sem resposta)
+  pending, // Aguardando resposta
+  accepted, // Aceito
+  declined, // Recusado
+  expired, // Expirado (3 dias sem resposta)
 }
 
 /// Representa um convidado para a reserva compartilhada
@@ -15,6 +15,8 @@ class BookingInvite {
   final InviteStatus status;
   final DateTime? sentAt;
   final double? amountDue; // Valor que esse convidado deve pagar
+  final bool isPaid;
+  final bool isOwner;
 
   const BookingInvite({
     this.inviteId,
@@ -24,6 +26,8 @@ class BookingInvite {
     this.status = InviteStatus.pending,
     this.sentAt,
     this.amountDue,
+    this.isPaid = false,
+    this.isOwner = false,
   });
 
   BookingInvite copyWith({
@@ -34,6 +38,8 @@ class BookingInvite {
     InviteStatus? status,
     DateTime? sentAt,
     double? amountDue,
+    bool? isPaid,
+    bool? isOwner,
   }) {
     return BookingInvite(
       inviteId: inviteId ?? this.inviteId,
@@ -43,6 +49,8 @@ class BookingInvite {
       status: status ?? this.status,
       sentAt: sentAt ?? this.sentAt,
       amountDue: amountDue ?? this.amountDue,
+      isPaid: isPaid ?? this.isPaid,
+      isOwner: isOwner ?? this.isOwner,
     );
   }
 
@@ -110,8 +118,12 @@ class BookingInvite {
       guestId: guestId,
       guestName: guestName,
       status: parseStatus(json['status']?.toString()),
-      sentAt: json['sentAt'] != null ? DateTime.tryParse(json['sentAt'].toString()) : null,
+      sentAt: json['sentAt'] != null
+          ? DateTime.tryParse(json['sentAt'].toString())
+          : null,
       amountDue: parseAmount(amountRaw),
+      isPaid: json['paid'] == true || json['isPaid'] == true,
+      isOwner: json['owner'] == true || json['isOwner'] == true,
     );
   }
 }

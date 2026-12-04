@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/router.dart';
-import '../../features/auth/presentation/controllers/login_controller.dart';
+import '../../features/auth/application/auth_providers.dart';
 
-class ProfileMenu extends StatelessWidget {
+class ProfileMenu extends ConsumerWidget {
   const ProfileMenu({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<LoginController>(
-      builder: (context, loginCtrl, _) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loginCtrl = ref.watch(loginControllerProvider);
+    return Builder(
+      builder: (context) {
         // Se não está logado, não mostra nada
         if (!loginCtrl.isLoggedIn) {
           return const SizedBox.shrink();
@@ -101,4 +102,3 @@ class ProfileMenu extends StatelessWidget {
     );
   }
 }
-

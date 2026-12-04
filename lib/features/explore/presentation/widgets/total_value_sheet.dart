@@ -2,21 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
-class TipoMoradiaSheet extends StatefulWidget {
-  final String? initialValue;
-  const TipoMoradiaSheet({super.key, this.initialValue});
+import '../../../../app/utils/br_currency.dart';
+
+class TotalValueSheet extends StatefulWidget {
+  final double initialValue;
+  const TotalValueSheet({super.key, required this.initialValue});
 
   @override
-  State<TipoMoradiaSheet> createState() => _TipoMoradiaSheetState();
+  State<TotalValueSheet> createState() => _TotalValueSheetState();
 }
 
-class _TipoMoradiaSheetState extends State<TipoMoradiaSheet> {
-  String? _selected;
+class _TotalValueSheetState extends State<TotalValueSheet> {
+  late double value;
 
   @override
   void initState() {
     super.initState();
-    _selected = widget.initialValue;
+    value = widget.initialValue.clamp(500, 15000);
   }
 
   @override
@@ -26,9 +28,9 @@ class _TipoMoradiaSheetState extends State<TipoMoradiaSheet> {
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.45,
-      minChildSize: 0.35,
-      maxChildSize: 0.7,
+      initialChildSize: 0.55,
+      minChildSize: 0.45,
+      maxChildSize: 0.85,
       builder: (ctx, scrollCtrl) {
         return Container(
           decoration: BoxDecoration(
@@ -62,7 +64,7 @@ class _TipoMoradiaSheetState extends State<TipoMoradiaSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Tipo de Moradia',
+                      'Valor Total',
                       style: textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -75,46 +77,60 @@ class _TipoMoradiaSheetState extends State<TipoMoradiaSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
+                  color: scheme.primaryContainer.withValues(alpha: 0.35),
                   borderRadius:
-                      ImovatoBorderRadius.circular(ImovatoBorderRadius.xl),
-                  border: Border.all(color: scheme.outlineVariant),
+                      ImovatoBorderRadius.circular(ImovatoBorderRadius.lg),
                 ),
-                child: Column(
-                  children: [
-                    RadioListTile<String>(
-                      value: 'Apartamento Inteiro',
-                      groupValue: _selected,
-                      activeColor: scheme.primary,
-                      title: const Text('Apartamento Inteiro'),
-                      subtitle: const Text('Individual, Casal ou Família'),
-                      onChanged: (v) => setState(() => _selected = v),
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  'O valor total já inclui aluguel, condomínio, IPTU, internet, seguro residencial, suporte e manutenções.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(height: ImovatoSpacing.sm),
+              Text(
+                'Valor Total',
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: ImovatoSpacing.xs),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('R\$ 500', style: textTheme.labelMedium),
+                  Text(
+                    formatBRL0(value),
+                    style: textTheme.titleMedium?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
                     ),
-                    RadioListTile<String>(
-                      value: 'Compartilhado',
-                      groupValue: _selected,
-                      activeColor: scheme.primary,
-                      title: const Text('Compartilhado'),
-                      onChanged: (v) => setState(() => _selected = v),
-                    ),
-                    RadioListTile<String>(
-                      value: 'Tanto Faz',
-                      groupValue: _selected,
-                      activeColor: scheme.primary,
-                      title: const Text('Tanto Faz'),
-                      subtitle: const Text('Inteiro e compartilhado'),
-                      onChanged: (v) => setState(() => _selected = v),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  activeTrackColor: scheme.primary,
+                  inactiveTrackColor: scheme.primary.withValues(alpha: 0.25),
+                  thumbColor: scheme.primary,
+                  overlayColor: scheme.primary.withValues(alpha: 0.2),
+                ),
+                child: Slider(
+                  value: value,
+                  min: 500,
+                  max: 15000,
+                  divisions: 145,
+                  onChanged: (v) => setState(() => value = v),
                 ),
               ),
               const SizedBox(height: ImovatoSpacing.sm),
               FilledButton(
-                onPressed: () => Navigator.pop(context, _selected),
+                onPressed: () => Navigator.pop(context, value),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(

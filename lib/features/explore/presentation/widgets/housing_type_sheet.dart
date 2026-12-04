@@ -1,34 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
-import 'package:imovato_app/shared/models/location_option.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
-class LocalizacaoSheet extends StatefulWidget {
-  final LocationOption? initialValue;
-
-  final List<LocationOption> cidades;
-
-  static LocationOption? findCity(List<LocationOption> cidades, String label) {
-    for (final city in cidades) {
-      if (city.label == label) return city;
-    }
-    return null;
-  }
-
-  const LocalizacaoSheet({super.key, required this.cidades, this.initialValue});
+class HousingTypeSheet extends StatefulWidget {
+  final String? initialValue;
+  const HousingTypeSheet({super.key, this.initialValue});
 
   @override
-  State<LocalizacaoSheet> createState() => _LocalizacaoSheetState();
+  State<HousingTypeSheet> createState() => _HousingTypeSheetState();
 }
 
-class _LocalizacaoSheetState extends State<LocalizacaoSheet> {
-  LocationOption? _selected;
+class _HousingTypeSheetState extends State<HousingTypeSheet> {
+  String? _selected;
 
   @override
   void initState() {
     super.initState();
-    _selected = widget.initialValue ??
-        (widget.cidades.isEmpty ? null : widget.cidades.first);
+    _selected = widget.initialValue;
   }
 
   @override
@@ -38,9 +26,9 @@ class _LocalizacaoSheetState extends State<LocalizacaoSheet> {
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.55,
-      minChildSize: 0.45,
-      maxChildSize: 0.8,
+      initialChildSize: 0.45,
+      minChildSize: 0.35,
+      maxChildSize: 0.7,
       builder: (ctx, scrollCtrl) {
         return Container(
           decoration: BoxDecoration(
@@ -56,7 +44,7 @@ class _LocalizacaoSheetState extends State<LocalizacaoSheet> {
           ),
           child: ListView(
             controller: scrollCtrl,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
             children: [
               Center(
                 child: Container(
@@ -74,7 +62,7 @@ class _LocalizacaoSheetState extends State<LocalizacaoSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Localização',
+                      'Tipo de Moradia',
                       style: textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -87,43 +75,41 @@ class _LocalizacaoSheetState extends State<LocalizacaoSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: ImovatoSpacing.xs),
-              if (widget.cidades.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Nenhuma região disponível.'),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerLow,
-                    borderRadius:
-                        ImovatoBorderRadius.circular(ImovatoBorderRadius.xl),
-                    border: Border.all(color: scheme.outlineVariant),
-                  ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  borderRadius:
+                      ImovatoBorderRadius.circular(ImovatoBorderRadius.xl),
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: RadioGroup<String>(
+                  groupValue: _selected,
+                  onChanged: (value) => setState(() => _selected = value),
                   child: Column(
-                    children: widget.cidades.map((c) {
-                      final selected = c == _selected;
-                      return RadioListTile<LocationOption>(
-                        value: c,
-                        groupValue: _selected,
-                        onChanged: (v) => setState(() => _selected = v),
+                    children: [
+                      RadioListTile<String>(
+                        value: 'Apartamento Inteiro',
                         activeColor: scheme.primary,
-                        title: Text(
-                          c.label,
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: selected ? scheme.primary : scheme.onSurface,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
-                          ),
-                        ),
-                        contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 8),
-                      );
-                    }).toList(),
+                        title: Text('Apartamento Inteiro'),
+                        subtitle: Text('Individual, Casal ou Família'),
+                      ),
+                      RadioListTile<String>(
+                        value: 'Compartilhado',
+                        activeColor: scheme.primary,
+                        title: Text('Compartilhado'),
+                      ),
+                      RadioListTile<String>(
+                        value: 'Tanto Faz',
+                        activeColor: scheme.primary,
+                        title: Text('Tanto Faz'),
+                        subtitle: Text('Inteiro e compartilhado'),
+                      ),
+                    ],
                   ),
                 ),
+              ),
               const SizedBox(height: ImovatoSpacing.sm),
               FilledButton(
                 onPressed: () => Navigator.pop(context, _selected),

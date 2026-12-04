@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
-class FiltroBuscaResult {
+class SearchFilterResult {
   final double? priceMin;
   final double? priceMax;
   final String? accommodationType;
@@ -11,7 +11,7 @@ class FiltroBuscaResult {
   final bool? allowsChildren;
   final bool? isSharedHosting;
 
-  const FiltroBuscaResult({
+  const SearchFilterResult({
     this.priceMin,
     this.priceMax,
     this.accommodationType,
@@ -22,19 +22,19 @@ class FiltroBuscaResult {
   });
 }
 
-class FiltroBuscaSheet extends StatefulWidget {
-  final FiltroBuscaResult? initial;
+class SearchFilterSheet extends StatefulWidget {
+  final SearchFilterResult? initial;
 
-  const FiltroBuscaSheet({
+  const SearchFilterSheet({
     super.key,
     this.initial,
   });
 
   @override
-  State<FiltroBuscaSheet> createState() => _FiltroBuscaSheetState();
+  State<SearchFilterSheet> createState() => _SearchFilterSheetState();
 }
 
-class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
+class _SearchFilterSheetState extends State<SearchFilterSheet> {
   late double _priceMin;
   late double _priceMax;
   String? _accommodationType;
@@ -190,27 +190,26 @@ class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
                       const SizedBox(height: 12),
                       _SectionCard(
                         title: 'Tipo de moradia',
-                        child: Column(
-                          children: [
-                            RadioListTile<String>(
-                              value: 'APARTMENT',
-                              groupValue: _accommodationType,
-                              onChanged: (v) =>
-                                  setState(() => _accommodationType = v),
-                              activeColor: scheme.primary,
-                              title: const Text('Apartamento'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                            RadioListTile<String>(
-                              value: 'HOUSE',
-                              groupValue: _accommodationType,
-                              onChanged: (v) =>
-                                  setState(() => _accommodationType = v),
-                              activeColor: scheme.primary,
-                              title: const Text('Casa'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                          ],
+                        child: RadioGroup<String>(
+                          groupValue: _accommodationType,
+                          onChanged: (value) =>
+                              setState(() => _accommodationType = value),
+                          child: Column(
+                            children: [
+                              RadioListTile<String>(
+                                value: 'APARTMENT',
+                                activeColor: scheme.primary,
+                                title: const Text('Apartamento'),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                              RadioListTile<String>(
+                                value: 'HOUSE',
+                                activeColor: scheme.primary,
+                                title: const Text('Casa'),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -384,10 +383,10 @@ class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
                               _priceMaxController.clear();
                             });
 
-                            // Retornar resultado vazio para limpar os filtros no controller
+                            // Return an empty result to clear controller filters.
                             Navigator.pop(
                               context,
-                              const FiltroBuscaResult(
+                              const SearchFilterResult(
                                 priceMin: null,
                                 priceMax: null,
                                 accommodationType: null,
@@ -424,7 +423,7 @@ class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
                                   double.tryParse(_priceMaxController.text);
                             }
 
-                            final result = FiltroBuscaResult(
+                            final result = SearchFilterResult(
                               priceMin: finalPriceMin,
                               priceMax: finalPriceMax,
                               accommodationType: _accommodationType,
@@ -433,19 +432,6 @@ class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
                               allowsChildren: _allowsChildren,
                               isSharedHosting: _isSharedHosting,
                             );
-
-                            debugPrint('===== FILTROS APLICADOS =====');
-                            debugPrint('priceMin: ${result.priceMin}');
-                            debugPrint('priceMax: ${result.priceMax}');
-                            debugPrint(
-                                'accommodationType: ${result.accommodationType}');
-                            debugPrint('maxOccupancy: ${result.maxOccupancy}');
-                            debugPrint('allowsPets: ${result.allowsPets}');
-                            debugPrint(
-                                'allowsChildren: ${result.allowsChildren}');
-                            debugPrint(
-                                'isSharedHosting: ${result.isSharedHosting}');
-                            debugPrint('=============================');
 
                             Navigator.pop(context, result);
                           },

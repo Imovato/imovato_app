@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
-import 'package:provider/provider.dart';
 
 import '../../../../app/router.dart';
-import '../../../explore/application/explore_controller.dart';
+import '../../../explore/application/explore_providers.dart';
 import '../../../search/presentation/widgets/property_card.dart';
 import '../../../../shared/widgets/appBar.dart';
 
-class FavoritesPage extends StatelessWidget {
+class FavoritesPage extends ConsumerWidget {
   const FavoritesPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: const ImovatoAppBar(title: 'Favoritos', showBack: false),
-      body: Consumer<ExploreController>(
-        builder: (context, controller, _) {
+      body: Builder(
+        builder: (context) {
+          final controller = ref.watch(exploreControllerProvider);
           final favorites = controller.favorites;
           if (favorites.isEmpty) {
             return Center(
