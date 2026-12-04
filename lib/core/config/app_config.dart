@@ -28,9 +28,10 @@ class AppConfig {
           defaultValue: 'development',
         );
 
-  static const String _defaultApiBaseUrl = 'http://localhost:8080/cadastral';
+  static const String _defaultApiBaseUrl =
+      'https://cadastral-imovato-35ca7e6548df.herokuapp.com/cadastral';
   static const String _defaultTransactionBaseUrl =
-      'http://localhost:8080/transacional';
+      'https://transacional-imovato-9daff7c83047.herokuapp.com/transacional';
 
   final String apiBaseUrl;
   final String transactionBaseUrl;

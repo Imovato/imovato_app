@@ -23,8 +23,8 @@ Runtime values are supplied with `--dart-define`:
 
 ```bash
 flutter run \
-  --dart-define=IMOVATO_API_BASE_URL=https://api.example.com/cadastral \
-  --dart-define=IMOVATO_TRANSACTION_BASE_URL=https://api.example.com/transacional \
+  --dart-define=IMOVATO_API_BASE_URL=https://cadastral-imovato-35ca7e6548df.herokuapp.com/cadastral \
+  --dart-define=IMOVATO_TRANSACTION_BASE_URL=https://transacional-imovato-9daff7c83047.herokuapp.com/transacional \
   --dart-define=IMOVATO_ENVIRONMENT=development
 ```
 

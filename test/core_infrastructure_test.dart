@@ -11,6 +11,23 @@ import 'package:imovato_app/core/providers/core_providers.dart';
 
 void main() {
   group('AppConfig', () {
+    test('uses the deployed API endpoints by default', () {
+      const config = AppConfig();
+
+      expect(
+        config.baseUri,
+        Uri.parse(
+          'https://cadastral-imovato-35ca7e6548df.herokuapp.com/cadastral/',
+        ),
+      );
+      expect(
+        config.transactionUri,
+        Uri.parse(
+          'https://transacional-imovato-9daff7c83047.herokuapp.com/transacional/',
+        ),
+      );
+    });
+
     test('normalizes the API base URI', () {
       const config = AppConfig(apiBaseUrl: 'https://api.example.com/v1');
 
