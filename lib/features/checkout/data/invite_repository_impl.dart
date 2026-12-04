@@ -85,13 +85,21 @@ class InviteRepositoryImpl implements InviteRepository {
 
   @override
   Future<List<BookingInvite>> getInvites(String bookingId) async {
-    final response = await _sendTransaction(
-      'GET',
-      '/bookings/$bookingId/invites',
-    );
-    return _decodeList(response.body)
-        .map(BookingInvite.fromJson)
-        .toList(growable: false);
+    try {
+      final response = await _sendTransaction(
+        'GET',
+        '/bookings/$bookingId/invites',
+      );
+      return _decodeList(response.body)
+          .map(BookingInvite.fromJson)
+          .toList(growable: false);
+    } on ApiException catch (error) {
+      // The backend currently exposes pending invites and invite responses,
+      // but not a booking-level invite listing endpoint. Treat that absence
+      // as an empty guest list instead of showing a false error in the UI.
+      if (error.statusCode == 404 || error.statusCode == 405) return [];
+      rethrow;
+    }
   }
 
   Future<dynamic> _sendTransaction(

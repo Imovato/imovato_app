@@ -161,4 +161,24 @@ void main() {
     expect(request.body, '{"action":"ACCEPTED"}');
     expect(request.headers['authorization'], 'Bearer token-123');
   });
+
+  test('missing booking invite listing is treated as an empty guest list',
+      () async {
+    final repository = InviteRepositoryImpl(
+      transactionClient: ApiClient(
+        config: const AppConfig(apiBaseUrl: 'https://api.example.com'),
+        httpClient: MockClient((_) async => http.Response('not found', 404)),
+        logger: const NoopLogger(),
+      ),
+      identityClient: ApiClient(
+        config: const AppConfig(apiBaseUrl: 'https://identity.example.com'),
+        httpClient: MockClient((_) async => http.Response('{}', 200)),
+        logger: const NoopLogger(),
+      ),
+      authRepository: _FakeAuthRepository(),
+      logger: const NoopLogger(),
+    );
+
+    expect(await repository.getInvites('booking-without-invites'), isEmpty);
+  });
 }
