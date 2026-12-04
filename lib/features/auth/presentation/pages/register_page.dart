@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -237,8 +236,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               ),
                             ),
                             validator: (v) {
-                              if (v == null || v.isEmpty)
+                              if (v == null || v.isEmpty) {
                                 return 'Informe a senha';
+                              }
                               if (v.length < 6) return 'Mínimo de 6 caracteres';
                               return null;
                             },

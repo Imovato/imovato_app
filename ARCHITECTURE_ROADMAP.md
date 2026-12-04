@@ -66,11 +66,16 @@ new infrastructure files and `lib/main.dart` analyze cleanly.
 
 ### Slice 2 — Authentication and session boundary
 
-- [ ] Define an authentication repository contract.
-- [ ] Move storage and remote authentication behind data-layer implementations.
-- [ ] Expose session state through one Riverpod composition root.
-- [ ] Preserve login, registration, logout, and route-guard behavior.
-- [ ] Add repository and session-flow tests.
+- [x] Define an authentication repository and session contract.
+- [x] Move login/registration transport and auth storage behind data-layer
+  implementations.
+- [x] Expose authentication dependencies through one Riverpod composition root.
+- [x] Preserve login, registration, logout, and route-guard behavior.
+- [x] Add repository, persistence, provider, and session-flow tests.
+
+Verification: focused authentication tests and the full `flutter test` suite pass;
+the auth feature scope analyzes cleanly. Legacy storage consumers outside auth
+remain until their owning feature slices are migrated.
 
 ### Slice 3 — Explore and search data boundary
 

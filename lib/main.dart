@@ -5,14 +5,14 @@ import 'app/app.dart';
 import 'core/config/app_config.dart';
 import 'core/providers/core_providers.dart';
 import 'features/auth/application/auth_providers.dart';
-import 'shared/services/auth_storage_service.dart';
+import 'features/auth/data/shared_preferences_auth_storage.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   const appConfig = AppConfig.fromEnvironment();
   if (!appConfig.demoMode) {
-    await AuthStorageService().clearAuthData();
+    await SharedPreferencesAuthStorage().clearAuthData();
   }
 
   runApp(
