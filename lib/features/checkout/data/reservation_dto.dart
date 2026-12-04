@@ -14,6 +14,7 @@ class ReservationDto {
     final checkInDate = _date(raw['initialDate']) ?? DateTime.now();
     final checkOutDate = _date(raw['endDate']) ?? checkInDate;
     final accommodationType = accommodation?['accommodationType']?.toString();
+    final isSharedHosting = accommodation?['isSharedHosting'] == true;
     return Reservation(
       id: _firstString(['bookingId', 'id', 'bookingID']) ??
           'RES-${DateTime.now().millisecondsSinceEpoch}',
@@ -29,8 +30,8 @@ class ReservationDto {
       status: _status(raw['statusReservation']?.toString() ??
           raw['status']?.toString() ??
           raw['reservationStatus']?.toString()),
-      isColiving:
-          accommodationType?.toLowerCase().contains('coliving') ?? false,
+      isColiving: isSharedHosting ||
+          (accommodationType?.toLowerCase().contains('coliving') ?? false),
       maxOccupancy: (accommodation?['maxOccupancy'] as num?)?.toInt() ?? 1,
     );
   }

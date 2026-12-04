@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:imovato_app/features/checkout/application/booking_service.dart';
 import 'package:imovato_app/features/checkout/application/invite_service.dart';
 import 'package:imovato_app/features/checkout/application/reservation_providers.dart';
+import 'package:imovato_app/features/checkout/data/reservation_dto.dart';
 import 'package:imovato_app/features/checkout/domain/reservation.dart';
 
 class _FakeBookingService extends BookingService {
@@ -116,6 +117,20 @@ void main() {
 
     expect(
         controller.reservations.map((item) => item.id), ['accepted-booking']);
+  });
+
+  test('maps shared hosting accommodations as coliving reservations', () {
+    final reservation = ReservationDto.fromJson({
+      'bookingId': 'booking-1',
+      'status': 'CONFIRMED',
+      'accommodationDetails': {
+        'title': 'Shared house',
+        'accommodationType': 'HOUSE',
+        'isSharedHosting': true,
+      },
+    }).toDomain();
+
+    expect(reservation.isColiving, isTrue);
   });
 
   test('reservation provider exposes loading errors and mutators', () async {
