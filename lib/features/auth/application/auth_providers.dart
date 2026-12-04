@@ -34,5 +34,8 @@ final loginControllerProvider = ChangeNotifierProvider<LoginController>((ref) {
 /// App-scoped registration controller owned by Riverpod.
 final registerControllerProvider =
     ChangeNotifierProvider<RegisterController>((ref) {
-  return RegisterController(authRepository: ref.watch(authRepositoryProvider));
+  return RegisterController(
+    authRepository: ref.watch(authRepositoryProvider),
+    logger: ref.watch(appLoggerProvider),
+  );
 });

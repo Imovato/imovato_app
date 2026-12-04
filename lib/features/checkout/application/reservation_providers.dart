@@ -75,5 +75,6 @@ final sharedBookingControllerProvider =
   return SharedBookingController(
     maxGuests: scope.maxGuests,
     inviteService: ref.watch(inviteServiceProvider),
+    logger: ref.watch(appLoggerProvider),
   );
 });

@@ -1,9 +1,18 @@
 import 'package:flutter/foundation.dart';
+
+import '../../../core/logging/app_logger.dart';
 import '../domain/booking_invite.dart';
 import 'invite_service.dart';
 
 /// Estado/resultado de uma tentativa de adicionar convidado
-enum AddGuestResult { success, userNotFound, limitReached, alreadyAdded, selfInvite, error }
+enum AddGuestResult {
+  success,
+  userNotFound,
+  limitReached,
+  alreadyAdded,
+  selfInvite,
+  error
+}
 
 /// Controlador que gerencia a lista de convidados ANTES de criar a reserva.
 ///
@@ -14,6 +23,7 @@ enum AddGuestResult { success, userNotFound, limitReached, alreadyAdded, selfInv
 /// para enviar os convites via API.
 class SharedBookingController extends ChangeNotifier {
   final InviteService _inviteService;
+  final AppLogger _logger;
 
   final List<BookingInvite> _guests = [];
   bool _isLoading = false;
@@ -31,7 +41,9 @@ class SharedBookingController extends ChangeNotifier {
     required this.maxGuests,
     this.ownerEmail,
     InviteService? inviteService,
-  }) : _inviteService = inviteService ?? InviteService();
+    AppLogger? logger,
+  })  : _inviteService = inviteService ?? InviteService(),
+        _logger = logger ?? const NoopLogger();
 
   void setOwnerEmail(String? email) {
     ownerEmail = email?.toLowerCase();
@@ -138,10 +150,13 @@ class SharedBookingController extends ChangeNotifier {
       return AddGuestResult.success;
     } catch (e) {
       final msg = e.toString();
-      if (msg.contains('sessão expirou') || msg.contains('login novamente') || msg.contains('Sessão expirada')) {
+      if (msg.contains('sessão expirou') ||
+          msg.contains('login novamente') ||
+          msg.contains('Sessão expirada')) {
         _error = 'Sua sessão expirou. Faça logout e login novamente.';
       } else {
-        _error = 'Erro ao validar usuário: ${msg.replaceAll('Exception: ', '')}';
+        _error =
+            'Erro ao validar usuário: ${msg.replaceAll('Exception: ', '')}';
       }
       _isLoading = false;
       notifyListeners();
@@ -156,7 +171,8 @@ class SharedBookingController extends ChangeNotifier {
 
   /// Remove um convidado da lista pelo e-mail
   void removeGuest(String email) {
-    _guests.removeWhere((g) => g.guestEmail.toLowerCase() == email.toLowerCase());
+    _guests
+        .removeWhere((g) => g.guestEmail.toLowerCase() == email.toLowerCase());
     _clearParticipantsOverrideForLocalChange();
     _error = null;
     notifyListeners();
@@ -187,9 +203,12 @@ class SharedBookingController extends ChangeNotifier {
           guestId: guest.guestId!,
         );
         _guests[i] = guest.copyWith(status: InviteStatus.pending);
-        print('✅ Convite enviado para ${guest.guestEmail}');
+        _logger.info('Invitation sent to ${guest.guestEmail}');
       } catch (e) {
-        print('❌ Erro ao enviar convite para ${guest.guestEmail}: $e');
+        _logger.error(
+          'Failed to send invitation to ${guest.guestEmail}',
+          error: e,
+        );
       }
     }
     notifyListeners();
@@ -209,7 +228,9 @@ class SharedBookingController extends ChangeNotifier {
 
     final guest = _guests[idx];
     if (guest.guestId == null) {
-      print('⚠️ guestId nulo para ${guest.guestEmail}, convite não enviado.');
+      _logger.warning(
+        'Invitation skipped because guest ID is missing for ${guest.guestEmail}',
+      );
       return;
     }
 
@@ -219,10 +240,13 @@ class SharedBookingController extends ChangeNotifier {
         guestId: guest.guestId!,
       );
       _guests[idx] = guest.copyWith(status: InviteStatus.pending);
-      print('✅ Convite enviado para ${guest.guestEmail}');
+      _logger.info('Invitation sent to ${guest.guestEmail}');
       notifyListeners();
     } catch (e) {
-      print('❌ Erro ao enviar convite para ${guest.guestEmail}: $e');
+      _logger.error(
+        'Failed to send invitation to ${guest.guestEmail}',
+        error: e,
+      );
       rethrow;
     }
   }
@@ -245,4 +269,3 @@ class SharedBookingController extends ChangeNotifier {
     }
   }
 }
-

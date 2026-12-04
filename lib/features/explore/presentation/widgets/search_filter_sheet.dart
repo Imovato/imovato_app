@@ -433,19 +433,6 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
                               isSharedHosting: _isSharedHosting,
                             );
 
-                            debugPrint('===== FILTROS APLICADOS =====');
-                            debugPrint('priceMin: ${result.priceMin}');
-                            debugPrint('priceMax: ${result.priceMax}');
-                            debugPrint(
-                                'accommodationType: ${result.accommodationType}');
-                            debugPrint('maxOccupancy: ${result.maxOccupancy}');
-                            debugPrint('allowsPets: ${result.allowsPets}');
-                            debugPrint(
-                                'allowsChildren: ${result.allowsChildren}');
-                            debugPrint(
-                                'isSharedHosting: ${result.isSharedHosting}');
-                            debugPrint('=============================');
-
                             Navigator.pop(context, result);
                           },
                           style: FilledButton.styleFrom(

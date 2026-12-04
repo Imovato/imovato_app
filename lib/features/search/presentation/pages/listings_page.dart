@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:imovato_app/core/providers/core_providers.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:imovato_app/features/explore/presentation/widgets/location_picker_sheet.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
@@ -105,9 +106,9 @@ class _ListingsPageState extends ConsumerState<ListingsPage> {
       // Realizar a busca com os novos filtros
       await controller.searchAccommodations();
 
-      debugPrint(
-        'FILTROS -> ${isCleared ? "LIMPO" : "priceMin=${result.priceMin} | priceMax=${result.priceMax} | accommodationType=${result.accommodationType} | maxOccupancy=${result.maxOccupancy} | allowsPets=${result.allowsPets} | allowsChildren=${result.allowsChildren} | isSharedHosting=${result.isSharedHosting}"}',
-      );
+      ref.read(appLoggerProvider).debug(
+            'FILTROS -> ${isCleared ? "LIMPO" : "priceMin=${result.priceMin} | priceMax=${result.priceMax} | accommodationType=${result.accommodationType} | maxOccupancy=${result.maxOccupancy} | allowsPets=${result.allowsPets} | allowsChildren=${result.allowsChildren} | isSharedHosting=${result.isSharedHosting}"}',
+          );
     }
   }
 

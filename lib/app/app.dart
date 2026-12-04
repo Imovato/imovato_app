@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/providers/core_providers.dart';
 import '../features/auth/application/auth_providers.dart';
 import 'router.dart';
 import 'theme/theme.dart';
@@ -34,7 +35,9 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
         (state == AppLifecycleState.paused ||
             state == AppLifecycleState.detached)) {
       ref.read(loginControllerProvider).logout();
-      print('🔒 App fechado - sessão limpa');
+      ref
+          .read(appLoggerProvider)
+          .info('Application lifecycle cleared the session');
     }
   }
 

@@ -8,8 +8,11 @@ import '../../data/auth_repository_impl.dart';
 import '../../domain/auth_repository.dart';
 
 class RegisterController extends ChangeNotifier {
-  RegisterController({AuthRepository? authRepository, http.Client? client})
-      : _authRepository = authRepository ??
+  RegisterController({
+    AuthRepository? authRepository,
+    http.Client? client,
+    AppLogger? logger,
+  })  : _authRepository = authRepository ??
             AuthRepositoryImpl(
               apiClient: ApiClient(
                 config: const AppConfig(),
@@ -18,9 +21,11 @@ class RegisterController extends ChangeNotifier {
               ),
               storage: const _NoopAuthStorage(),
               logger: const NoopLogger(),
-            );
+            ),
+        _logger = logger ?? const NoopLogger();
 
   final AuthRepository _authRepository;
+  final AppLogger _logger;
   bool loading = false;
 
   Future<bool> signUp({
@@ -46,7 +51,7 @@ class RegisterController extends ChangeNotifier {
       );
       return true;
     } catch (error) {
-      debugPrint('Registration failed: $error');
+      _logger.error('Registration failed', error: error);
       return false;
     } finally {
       loading = false;

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:imovato_app/core/logging/app_logger.dart';
+import 'package:imovato_app/core/providers/core_providers.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:intl/intl.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
@@ -28,6 +30,7 @@ class ReservationStatusPage extends ConsumerStatefulWidget {
 
 class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
   late final CheckoutActions _checkoutActions;
+  late final AppLogger _logger;
   late final AuthStorage _authStorage;
   late final InvitationActions _invitationActions;
   bool _isProcessingPayment = false;
@@ -51,6 +54,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
     super.initState();
     _checkoutActions = ref.read(checkoutActionsProvider);
     _invitationActions = ref.read(invitationActionsProvider);
+    _logger = ref.read(appLoggerProvider);
     _authStorage = ref.read(authStorageProvider);
     final maxGuests = (widget.reservation.maxOccupancy - 1).clamp(0, 99);
     _sharedBookingScope = SharedBookingScope(
@@ -162,9 +166,10 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
         throw Exception('Usuário não identificado. Faça login novamente.');
       }
 
-      print('\n💳 === INICIANDO PROCESSO DE PAGAMENTO ===');
-      print('🆔 Booking ID: ${widget.reservation.id}');
-      print('👤 User ID: $userId');
+      _logger.info('Starting payment flow');
+      _logger.debug(
+        'Payment details: booking=${widget.reservation.id}, userId=$userId',
+      );
 
       final success = await _checkoutActions.confirmPayment(
         bookingId: widget.reservation.id,
@@ -230,7 +235,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
         }
       }
     } catch (e) {
-      print('❌ ERRO ao processar pagamento: $e');
+      _logger.error('Payment flow failed', error: e);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

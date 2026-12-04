@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:imovato_app/core/logging/app_logger.dart';
+import 'package:imovato_app/core/providers/core_providers.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
@@ -22,6 +24,7 @@ class CheckoutPage extends ConsumerStatefulWidget {
 class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   final _formKey = GlobalKey<FormState>();
   late final CheckoutActions _checkoutActions;
+  late final AppLogger _logger;
 
   // cartão
   final _cardCtrl = TextEditingController();
@@ -41,6 +44,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   void initState() {
     super.initState();
     _checkoutActions = ref.read(checkoutActionsProvider);
+    _logger = ref.read(appLoggerProvider);
   }
 
   bool get _isColiving =>
@@ -69,7 +73,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     setState(() => _loading = true);
 
     try {
-      print('\n🏠 === INICIANDO PROCESSO DE RESERVA ===');
+      _logger.info('Starting booking flow');
 
       // Obter o ID do usuário do LoginController
       final userId = loginCtrl.userId;
@@ -81,10 +85,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
       final totalPrice = widget.property.price * _rentalMonths;
 
-      print('📧 User Email: $userEmail');
-      print('🆔 User ID: $userId');
-      print('🏡 Property ID: ${widget.property.id}');
-      print('📅 Rental Months: $_rentalMonths');
+      _logger.debug(
+        'Booking details: user=$userEmail, userId=$userId, '
+        'property=${widget.property.id}, months=$_rentalMonths',
+      );
 
       final bookingData = loginCtrl.demoMode
           ? {'id': 'DEMO-${DateTime.now().millisecondsSinceEpoch}'}
@@ -94,8 +98,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               rentalMonths: _rentalMonths,
             );
 
-      print('\n✅ Resposta recebida do backend!');
-      print('📦 Booking Data: $bookingData');
+      _logger.info('Booking response received');
 
       if (!mounted) return;
 
@@ -150,7 +153,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         throw Exception('Erro ao criar reserva');
       }
     } catch (e) {
-      print('\n❌ ERRO ao confirmar pagamento: $e');
+      _logger.error('Booking flow failed', error: e);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
