@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../auth/application/auth_providers.dart';
 import '../../../core/providers/core_providers.dart';

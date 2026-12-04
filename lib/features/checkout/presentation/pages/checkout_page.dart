@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/core/logging/app_logger.dart';
 import 'package:imovato_app/core/providers/core_providers.dart';
@@ -33,10 +33,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   final _cvvCtrl = TextEditingController();
 
   // método de pagamento
-  String _metodo = 'card'; // 'card' | 'pix'
+  final String _metodo = 'card'; // 'card' | 'pix'
 
   // meses de aluguel
-  int _rentalMonths = 1;
+  final int _rentalMonths = 1;
 
   bool _loading = false;
 

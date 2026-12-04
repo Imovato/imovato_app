@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
@@ -117,22 +117,25 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                           child: Column(
                             children: widget.locations.map((location) {
                               final selected = location == _selected;
-                              return RadioListTile<LocationOption>(
-                                value: location,
-                                activeColor: scheme.primary,
-                                title: Text(
-                                  location.label,
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: selected
-                                        ? scheme.primary
-                                        : scheme.onSurface,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
+                              return Material(
+                                color: Colors.transparent,
+                                child: RadioListTile<LocationOption>(
+                                  value: location,
+                                  activeColor: scheme.primary,
+                                  title: Text(
+                                    location.label,
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: selected
+                                          ? scheme.primary
+                                          : scheme.onSurface,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                    ),
                                   ),
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(horizontal: 8),
                                 ),
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 8),
                               );
                             }).toList(),
                           ),

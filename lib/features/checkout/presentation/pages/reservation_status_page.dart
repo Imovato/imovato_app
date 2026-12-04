@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/core/logging/app_logger.dart';
 import 'package:imovato_app/core/providers/core_providers.dart';
@@ -34,7 +34,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
   late final AuthStorage _authStorage;
   late final InvitationActions _invitationActions;
   bool _isProcessingPayment = false;
-  bool _isProcessingCheckIn = false;
+  final bool _isProcessingCheckIn = false;
   bool _paymentDone = false;
   static const bool _forceEnableCheckInForTest = false;
   static const String _wifiPassword = 'WIFI-1234';
@@ -426,8 +426,9 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
       final sameEmail = email != null && inviteEmail == email;
       final noInviteIdentity = invite.guestId == null && inviteEmail == null;
       final noUserIdentity = _currentUserId == null && email == null;
-      if (sameId || sameEmail || noInviteIdentity || noUserIdentity)
+      if (sameId || sameEmail || noInviteIdentity || noUserIdentity) {
         return invite;
+      }
       // Endpoint /invites/pending retorna convites do usuario logado.
       return invite;
     }
@@ -1217,8 +1218,9 @@ class _ColivingInviteSectionState
                             horizontal: 12, vertical: 12),
                       ),
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty)
+                        if (v == null || v.trim().isEmpty) {
                           return 'Informe o e-mail';
+                        }
                         if (!v.contains('@')) return 'E-mail inválido';
                         return null;
                       },

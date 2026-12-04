@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
 /// Destinos exibidos na navegação principal do aplicativo.
