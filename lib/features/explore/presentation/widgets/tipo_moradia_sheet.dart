@@ -84,32 +84,30 @@ class _TipoMoradiaSheetState extends State<TipoMoradiaSheet> {
                       ImovatoBorderRadius.circular(ImovatoBorderRadius.xl),
                   border: Border.all(color: scheme.outlineVariant),
                 ),
-                child: Column(
-                  children: [
-                    RadioListTile<String>(
-                      value: 'Apartamento Inteiro',
-                      groupValue: _selected,
-                      activeColor: scheme.primary,
-                      title: const Text('Apartamento Inteiro'),
-                      subtitle: const Text('Individual, Casal ou Família'),
-                      onChanged: (v) => setState(() => _selected = v),
-                    ),
-                    RadioListTile<String>(
-                      value: 'Compartilhado',
-                      groupValue: _selected,
-                      activeColor: scheme.primary,
-                      title: const Text('Compartilhado'),
-                      onChanged: (v) => setState(() => _selected = v),
-                    ),
-                    RadioListTile<String>(
-                      value: 'Tanto Faz',
-                      groupValue: _selected,
-                      activeColor: scheme.primary,
-                      title: const Text('Tanto Faz'),
-                      subtitle: const Text('Inteiro e compartilhado'),
-                      onChanged: (v) => setState(() => _selected = v),
-                    ),
-                  ],
+                child: RadioGroup<String>(
+                  groupValue: _selected,
+                  onChanged: (value) => setState(() => _selected = value),
+                  child: Column(
+                    children: [
+                      RadioListTile<String>(
+                        value: 'Apartamento Inteiro',
+                        activeColor: scheme.primary,
+                        title: Text('Apartamento Inteiro'),
+                        subtitle: Text('Individual, Casal ou Família'),
+                      ),
+                      RadioListTile<String>(
+                        value: 'Compartilhado',
+                        activeColor: scheme.primary,
+                        title: Text('Compartilhado'),
+                      ),
+                      RadioListTile<String>(
+                        value: 'Tanto Faz',
+                        activeColor: scheme.primary,
+                        title: Text('Tanto Faz'),
+                        subtitle: Text('Inteiro e compartilhado'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: ImovatoSpacing.sm),

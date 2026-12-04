@@ -190,27 +190,26 @@ class _FiltroBuscaSheetState extends State<FiltroBuscaSheet> {
                       const SizedBox(height: 12),
                       _SectionCard(
                         title: 'Tipo de moradia',
-                        child: Column(
-                          children: [
-                            RadioListTile<String>(
-                              value: 'APARTMENT',
-                              groupValue: _accommodationType,
-                              onChanged: (v) =>
-                                  setState(() => _accommodationType = v),
-                              activeColor: scheme.primary,
-                              title: const Text('Apartamento'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                            RadioListTile<String>(
-                              value: 'HOUSE',
-                              groupValue: _accommodationType,
-                              onChanged: (v) =>
-                                  setState(() => _accommodationType = v),
-                              activeColor: scheme.primary,
-                              title: const Text('Casa'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                          ],
+                        child: RadioGroup<String>(
+                          groupValue: _accommodationType,
+                          onChanged: (value) =>
+                              setState(() => _accommodationType = value),
+                          child: Column(
+                            children: [
+                              RadioListTile<String>(
+                                value: 'APARTMENT',
+                                activeColor: scheme.primary,
+                                title: const Text('Apartamento'),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                              RadioListTile<String>(
+                                value: 'HOUSE',
+                                activeColor: scheme.primary,
+                                title: const Text('Casa'),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),

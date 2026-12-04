@@ -110,29 +110,32 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                               ImovatoBorderRadius.xl),
                           border: Border.all(color: scheme.outlineVariant),
                         ),
-                        child: Column(
-                          children: widget.locations.map((location) {
-                            final selected = location == _selected;
-                            return RadioListTile<LocationOption>(
-                              value: location,
-                              groupValue: _selected,
-                              onChanged: (v) => setState(() => _selected = v),
-                              activeColor: scheme.primary,
-                              title: Text(
-                                location.label,
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: selected
-                                      ? scheme.primary
-                                      : scheme.onSurface,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
+                        child: RadioGroup<LocationOption>(
+                          groupValue: _selected,
+                          onChanged: (value) =>
+                              setState(() => _selected = value),
+                          child: Column(
+                            children: widget.locations.map((location) {
+                              final selected = location == _selected;
+                              return RadioListTile<LocationOption>(
+                                value: location,
+                                activeColor: scheme.primary,
+                                title: Text(
+                                  location.label,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: selected
+                                        ? scheme.primary
+                                        : scheme.onSurface,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                              contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                            );
-                          }).toList(),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 8),
+                              );
+                            }).toList(),
+                          ),
                         ),
                       ),
                   ],

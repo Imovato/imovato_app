@@ -7,7 +7,7 @@ slice should remain small enough to review, test, and commit independently.
 
 ## Current status
 
-- Current slice: Architecture Slice 2 — authentication and session boundary
+- Current slice: Architecture Slice 7 — quality gates and cleanup
 - Status: Complete
 - Riverpod migration: complete; see [RIVERPOD_MIGRATION.md](RIVERPOD_MIGRATION.md)
 
@@ -119,10 +119,14 @@ cleanly; existing checkout UI logging/style infos remain for later quality work.
 
 ### Slice 6 — Presentation composition and UX quality
 
-- [ ] Keep pages focused on composition and user interaction.
-- [ ] Extract reusable presentation state and widgets by feature.
-- [ ] Audit navigation, responsive layouts, and parent-data constraints.
-- [ ] Add widget tests for critical flows and error states.
+- [x] Keep the pending-invites page composed from Riverpod application actions.
+- [x] Replace deprecated radio-group wiring with Flutter's `RadioGroup` API.
+- [x] Audit the location/filter sheets for bounded scrolling and parent-data-safe
+  layout composition.
+- [x] Add a widget test for selecting and applying a location without scrolling.
+
+Verification: explore presentation analysis is clean and the full `flutter test`
+suite passes (31 tests). No ParentData or layout exceptions were introduced.
 
 ### Slice 7 — Quality gates and cleanup
 
