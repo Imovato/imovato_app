@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
-import '../../application/invite_service.dart';
+import '../../application/checkout_actions.dart';
+import '../../application/reservation_providers.dart';
 
-class PendingInvitesPage extends StatefulWidget {
+class PendingInvitesPage extends ConsumerStatefulWidget {
   const PendingInvitesPage({super.key});
 
   @override
-  State<PendingInvitesPage> createState() => _PendingInvitesPageState();
+  ConsumerState<PendingInvitesPage> createState() => _PendingInvitesPageState();
 }
 
-class _PendingInvitesPageState extends State<PendingInvitesPage> {
-  final InviteService _inviteService = InviteService();
+class _PendingInvitesPageState extends ConsumerState<PendingInvitesPage> {
+  late final InvitationActions _invitationActions;
 
   List<Map<String, dynamic>> _invites = [];
   bool _isLoading = true;
@@ -20,6 +22,7 @@ class _PendingInvitesPageState extends State<PendingInvitesPage> {
   @override
   void initState() {
     super.initState();
+    _invitationActions = ref.read(invitationActionsProvider);
     _loadInvites();
   }
 
@@ -29,7 +32,7 @@ class _PendingInvitesPageState extends State<PendingInvitesPage> {
       _error = null;
     });
     try {
-      final invites = await _inviteService.getPendingInvites();
+      final invites = await _invitationActions.loadPending();
       setState(() => _invites = invites);
     } catch (e) {
       setState(() => _error = e.toString().replaceAll('Exception: ', ''));

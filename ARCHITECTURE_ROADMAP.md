@@ -106,11 +106,16 @@ presentation/controller infos remain for the presentation and quality slices.
 
 ### Slice 5 — Application/use-case organization
 
-- [ ] Replace feature controllers that contain multiple workflows with focused
-  application actions/use cases where that improves clarity.
-- [ ] Keep orchestration in application providers and business rules in domain.
-- [ ] Remove direct service construction from presentation code.
-- [ ] Add tests for the highest-value user journeys.
+- [x] Add focused checkout and invitation application actions for booking,
+  payment, cancellation, check-in, guest counts, and invitations.
+- [x] Keep orchestration in application providers and repository contracts.
+- [x] Remove direct `InviteService` construction from pending-invites
+  presentation code and use Riverpod-composed actions.
+- [x] Add action tests for the highest-value booking and invitation workflows.
+
+Verification: focused checkout action/state tests and the full `flutter test`
+suite pass (30 tests). New action files and the pending-invites consumer analyze
+cleanly; existing checkout UI logging/style infos remain for later quality work.
 
 ### Slice 6 — Presentation composition and UX quality
 

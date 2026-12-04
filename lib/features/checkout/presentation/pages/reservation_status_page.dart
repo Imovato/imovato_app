@@ -7,9 +7,8 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../domain/reservation.dart';
 import '../../application/reservation_providers.dart';
-import '../../application/booking_service.dart';
 import '../../application/shared_booking_controller.dart';
-import '../../application/invite_service.dart';
+import '../../application/checkout_actions.dart';
 import '../../domain/booking_invite.dart';
 import '../../../../shared/services/auth_storage_service.dart';
 
@@ -27,9 +26,9 @@ class ReservationStatusPage extends ConsumerStatefulWidget {
 }
 
 class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
-  late final BookingService _bookingService;
+  late final CheckoutActions _checkoutActions;
   final AuthStorageService _authStorage = AuthStorageService();
-  late final InviteService _inviteService;
+  late final InvitationActions _invitationActions;
   bool _isProcessingPayment = false;
   bool _isProcessingCheckIn = false;
   bool _paymentDone = false;
@@ -49,8 +48,8 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
   @override
   void initState() {
     super.initState();
-    _bookingService = ref.read(bookingServiceProvider);
-    _inviteService = ref.read(inviteServiceProvider);
+    _checkoutActions = ref.read(checkoutActionsProvider);
+    _invitationActions = ref.read(invitationActionsProvider);
     final maxGuests = (widget.reservation.maxOccupancy - 1).clamp(0, 99);
     _sharedBookingScope = SharedBookingScope(
       bookingId: widget.reservation.id,
@@ -115,7 +114,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
               Navigator.pop(ctx);
 
               try {
-                final success = await _bookingService.cancelBookingById(
+                final success = await _checkoutActions.cancel(
                   widget.reservation.id,
                 );
 
@@ -165,7 +164,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
       print('🆔 Booking ID: ${widget.reservation.id}');
       print('👤 User ID: $userId');
 
-      final success = await _bookingService.confirmPayment(
+      final success = await _checkoutActions.confirmPayment(
         bookingId: widget.reservation.id,
         userId: userId,
       );
@@ -290,7 +289,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
 
   Future<void> _loadPendingInvites() async {
     try {
-      final data = await _inviteService.getPendingInvites();
+      final data = await _invitationActions.loadPending();
       if (!mounted) return;
       setState(() => _pendingInvites = data);
     } catch (_) {
@@ -300,7 +299,8 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
 
   Future<void> _loadGuestCount() async {
     try {
-      final count = await _bookingService.getGuestCount(widget.reservation.id);
+      final count =
+          await _checkoutActions.loadGuestCount(widget.reservation.id);
       if (!mounted) return;
       final normalized = (count != null && count > 0) ? count : null;
       setState(() => _guestCount = normalized);

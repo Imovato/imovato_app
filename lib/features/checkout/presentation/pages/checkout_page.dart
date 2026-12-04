@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/services.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
@@ -9,8 +8,8 @@ import '../../../../shared/widgets/appBar.dart';
 import '../../../search/domain/property.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../domain/reservation.dart';
-import '../../application/booking_service.dart';
 import '../../application/reservation_providers.dart';
+import '../../application/checkout_actions.dart';
 
 class CheckoutPage extends ConsumerStatefulWidget {
   final Property property;
@@ -22,7 +21,7 @@ class CheckoutPage extends ConsumerStatefulWidget {
 
 class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   final _formKey = GlobalKey<FormState>();
-  late final BookingService _bookingService;
+  late final CheckoutActions _checkoutActions;
 
   // cartão
   final _cardCtrl = TextEditingController();
@@ -41,7 +40,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   @override
   void initState() {
     super.initState();
-    _bookingService = ref.read(bookingServiceProvider);
+    _checkoutActions = ref.read(checkoutActionsProvider);
   }
 
   bool get _isColiving =>
@@ -89,7 +88,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
       final bookingData = loginCtrl.demoMode
           ? {'id': 'DEMO-${DateTime.now().millisecondsSinceEpoch}'}
-          : await _bookingService.createBooking(
+          : await _checkoutActions.createBooking(
               accommodationId: widget.property.id,
               guestIds: [userId],
               rentalMonths: _rentalMonths,

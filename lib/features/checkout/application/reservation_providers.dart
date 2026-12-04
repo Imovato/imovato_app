@@ -5,6 +5,7 @@ import '../../auth/application/auth_providers.dart';
 import '../data/booking_repository_impl.dart';
 import '../data/invite_repository_impl.dart';
 import '../domain/booking_repository.dart';
+import 'checkout_actions.dart';
 import 'booking_service.dart';
 import 'invite_service.dart';
 import 'reservations_controller.dart';
@@ -21,6 +22,10 @@ final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
 final bookingServiceProvider = Provider<BookingService>((ref) {
   return BookingService(repository: ref.watch(bookingRepositoryProvider));
 });
+
+final checkoutActionsProvider = Provider<CheckoutActions>(
+  (ref) => CheckoutActions(ref.watch(bookingRepositoryProvider)),
+);
 
 final reservationsControllerProvider =
     ChangeNotifierProvider<ReservationsController>((ref) {
@@ -42,6 +47,10 @@ final inviteRepositoryProvider = Provider<InviteRepository>((ref) {
 final inviteServiceProvider = Provider<InviteService>((ref) {
   return InviteService(repository: ref.watch(inviteRepositoryProvider));
 });
+
+final invitationActionsProvider = Provider<InvitationActions>(
+  (ref) => InvitationActions(ref.watch(inviteRepositoryProvider)),
+);
 
 class SharedBookingScope {
   const SharedBookingScope({required this.bookingId, required this.maxGuests});
