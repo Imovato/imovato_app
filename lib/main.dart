@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'features/auth/application/auth_providers.dart';
 import 'shared/services/auth_storage_service.dart';
 
 void main() async {
@@ -11,7 +13,12 @@ void main() async {
     await AuthStorageService().clearAuthData();
   }
 
-  runApp(const App(demoMode: demoMode));
+  runApp(
+    ProviderScope(
+      overrides: [demoModeProvider.overrideWithValue(demoMode)],
+      child: const App(demoMode: demoMode),
+    ),
+  );
 }
 
 //TODO: Criar uma estrutura de pastas para o backend.

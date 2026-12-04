@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart' as legacy_provider;
 
+import '../features/auth/application/auth_providers.dart';
 import '../features/auth/presentation/controllers/login_controller.dart';
 import '../features/auth/presentation/controllers/register_controller.dart';
 import '../features/checkout/application/reservations_controller.dart';
@@ -8,23 +10,20 @@ import '../features/explore/application/explore_controller.dart';
 import 'router.dart';
 import 'theme/theme.dart';
 
-class App extends StatefulWidget {
+class App extends ConsumerStatefulWidget {
   const App({super.key, this.demoMode = false});
 
   final bool demoMode;
 
   @override
-  State<App> createState() => _AppState();
+  ConsumerState<App> createState() => _AppState();
 }
 
-class _AppState extends State<App> with WidgetsBindingObserver {
-  late final LoginController _loginController;
-
+class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loginController = LoginController(demoMode: widget.demoMode);
   }
 
   @override
@@ -39,28 +38,28 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (!widget.demoMode &&
         (state == AppLifecycleState.paused ||
             state == AppLifecycleState.detached)) {
-      _loginController.logout();
+      ref.read(loginControllerProvider).logout();
       print('🔒 App fechado - sessão limpa');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return legacy_provider.MultiProvider(
       providers: [
-        ChangeNotifierProvider<ExploreController>(
+        legacy_provider.ChangeNotifierProvider<ExploreController>(
           create: (_) => ExploreController(
             initialValor: 1000,
             useMockData: widget.demoMode,
           ),
         ),
-        ChangeNotifierProvider<LoginController>.value(
-          value: _loginController,
+        legacy_provider.ChangeNotifierProvider<LoginController>.value(
+          value: ref.read(loginControllerProvider),
         ),
-        ChangeNotifierProvider<RegisterController>(
+        legacy_provider.ChangeNotifierProvider<RegisterController>(
           create: (_) => RegisterController(),
         ),
-        ChangeNotifierProvider<ReservationsController>(
+        legacy_provider.ChangeNotifierProvider<ReservationsController>(
           create: (_) => ReservationsController(demoMode: widget.demoMode),
         ),
       ],

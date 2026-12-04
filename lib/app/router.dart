@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/features/auth/presentation/pages/register_page.dart';
 import 'package:imovato_app/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:imovato_app/features/checkout/presentation/pages/reservation_status_page.dart';
@@ -7,7 +7,7 @@ import 'package:imovato_app/features/checkout/presentation/pages/my_reservations
 import 'package:imovato_app/features/checkout/presentation/pages/pending_invites_page.dart';
 import 'package:imovato_app/features/checkout/domain/reservation.dart';
 import '../features/auth/presentation/pages/login_page.dart';
-import '../features/auth/presentation/controllers/login_controller.dart';
+import '../features/auth/application/auth_providers.dart';
 import '../features/onboarding/presentation/pages/welcome_page.dart';
 import '../features/search/domain/property.dart';
 import '../features/search/presentation/pages/property_details_page.dart';
@@ -42,13 +42,17 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
       settings.name == Routes.cadastro) {
     return MaterialPageRoute(
       builder: (context) {
-        final isLoggedIn = context.read<LoginController>().isLoggedIn;
-        if (isLoggedIn) {
-          return const AppShell();
-        }
-        return settings.name == Routes.loginMorador
-            ? const LoginPage()
-            : const RegisterPage();
+        return Consumer(
+          builder: (context, ref, child) {
+            final isLoggedIn = ref.read(loginControllerProvider).isLoggedIn;
+            if (isLoggedIn) {
+              return const AppShell();
+            }
+            return settings.name == Routes.loginMorador
+                ? const LoginPage()
+                : const RegisterPage();
+          },
+        );
       },
     );
   }

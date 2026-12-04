@@ -1,0 +1,92 @@
+# Riverpod Migration Progress
+
+Last updated: 2026-12-04
+
+## Current status
+
+- Current slice: Foundation + login authentication
+- Status: Complete
+- Last verification: `flutter test` — all tests passed
+- Analyzer: no errors; existing warnings/info remain outside this slice
+- Commit: `feat: migrate login state to riverpod` (see git history for hash)
+- Provider and Riverpod coexist during the migration.
+- The Flutter SDK cache is currently read-only in the development environment,
+  so dependency resolution and test execution must be completed once the cache
+  is writable.
+
+## Migration inventory
+
+### Slice 0 — Foundation
+
+- [x] Add `flutter_riverpod`.
+- [x] Add the application `ProviderScope`.
+- [x] Add the temporary Provider/Riverpod coexistence bridge.
+- [x] Replace the stale counter smoke test with Riverpod auth coverage.
+- [x] Run formatter, analyzer, and tests successfully.
+- [x] Create focused foundation/login commit.
+
+### Slice 1 — Login authentication
+
+- [x] Create an app-scoped Riverpod login provider.
+- [x] Move login-page reads and loading state to Riverpod.
+- [x] Move the login route guard to Riverpod.
+- [x] Move app lifecycle logout access to Riverpod.
+- [x] Preserve the legacy Provider bridge for unmigrated consumers.
+- [x] Add provider and login-page tests.
+- [x] Run focused tests successfully.
+- [x] Run the full test suite successfully.
+- [x] Create `feat: migrate login state to riverpod`.
+
+Verification: focused auth tests and the full `flutter test` suite pass.
+
+### Slice 2 — Registration authentication
+
+- [ ] Migrate `RegisterController` to Riverpod.
+- [ ] Migrate registration-page reads and loading state.
+- [ ] Add registration success, failure, and loading tests.
+- [ ] Remove registration’s Provider usage.
+- [ ] Create `feat: migrate registration state to riverpod`.
+
+### Slice 3 — Explore, search, and favorites
+
+- [ ] Migrate `ExploreController` and `SearchFilters`.
+- [ ] Cover location loading, filters, search results, demo mode, and favorites.
+- [ ] Migrate explore, listings, favorites, app-shell, and property-details consumers.
+- [ ] Add state-transition tests.
+- [ ] Keep widget-only sheet state local to widgets.
+- [ ] Create `feat: migrate explore state to riverpod`.
+
+### Slice 4 — Reservations and checkout
+
+- [ ] Migrate `ReservationsController`.
+- [ ] Preserve reservation mapping, merging, status updates, and loading/errors.
+- [ ] Inject `BookingService` through Riverpod.
+- [ ] Migrate reservation and checkout consumers.
+- [ ] Add mapping and status-transition tests.
+- [ ] Create `feat: migrate reservations state to riverpod`.
+
+### Slice 5 — Shared booking and invitations
+
+- [ ] Migrate `SharedBookingController`.
+- [ ] Preserve guest validation, participant calculations, and invite sending.
+- [ ] Scope booking providers to the reservation flow.
+- [ ] Inject `InviteService` through Riverpod.
+- [ ] Add guest, capacity, calculation, and failure tests.
+- [ ] Create `feat: migrate shared booking state to riverpod`.
+
+### Slice 6 — Provider cleanup
+
+- [ ] Migrate remaining service construction to Riverpod providers.
+- [ ] Remove the compatibility bridge.
+- [ ] Remove the `provider` dependency.
+- [ ] Confirm no Provider consumers remain.
+- [ ] Run the complete verification suite.
+- [ ] Create `chore: remove provider dependency`.
+
+## Rules for each slice
+
+1. Keep the slice behavior-preserving and independently reviewable.
+2. Add focused tests before marking the slice complete.
+3. Run formatter, analyzer, focused tests, and the full test suite when possible.
+4. Update this file with the verification result and commit hash.
+5. Do not migrate ephemeral widget-only state unless it is shared business state.

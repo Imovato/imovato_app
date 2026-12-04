@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
-import 'package:provider/provider.dart';
 import '../../../../../app/router.dart';
-import '../controllers/login_controller.dart';
+import '../../application/auth_providers.dart';
 
-class LoginPage extends StatefulWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
@@ -32,8 +32,7 @@ class _LoginPageState extends State<LoginPage> {
     final email = _emailCtrl.text.trim();
     final password = _passwordCtrl.text;
 
-    // Usar o LoginController do Provider
-    final controller = context.read<LoginController>();
+    final controller = ref.read(loginControllerProvider);
     final loginOk = await controller.signIn(email, password);
     if (!mounted) return;
 
@@ -50,6 +49,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = ref.watch(loginControllerProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -207,24 +207,20 @@ class _LoginPageState extends State<LoginPage> {
                             },
                           ),
                           const SizedBox(height: ImovatoSpacing.xl),
-                          Consumer<LoginController>(
-                            builder: (_, controller, __) {
-                              return FilledButton.icon(
-                                onPressed: controller.loading ? null : _submit,
-                                icon: controller.loading
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(Icons.login_rounded),
-                                label: Text(
-                                  controller.loading ? 'Entrando...' : 'Entrar',
-                                ),
-                              );
-                            },
+                          FilledButton.icon(
+                            onPressed: controller.loading ? null : _submit,
+                            icon: controller.loading
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.login_rounded),
+                            label: Text(
+                              controller.loading ? 'Entrando...' : 'Entrar',
+                            ),
                           ),
                           const SizedBox(height: ImovatoSpacing.md),
                           TextButton(
