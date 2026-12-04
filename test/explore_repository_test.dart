@@ -32,7 +32,7 @@ void main() {
     expect(property.id, 'property-1');
     expect(property.price, 1850);
     expect(property.imagesUrls.single,
-        'https://api.example.com/images/apartment.jpg');
+        'https://api.example.com/cadastral/images/apartment.jpg');
     expect(property.petFriendly, isTrue);
   });
 

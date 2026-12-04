@@ -74,7 +74,7 @@ class PropertyDto {
       description: description,
       price: price,
       imagesUrls: imagesUrls
-          .map((url) => baseUri.resolve(url).toString())
+          .map((url) => _resolveImageUrl(baseUri, url))
           .toList(growable: false),
       maxOccupancy: maxOccupancy,
       bedrooms: bedrooms,
@@ -85,6 +85,18 @@ class PropertyDto {
   }
 
   static double _double(Object? value) => value is num ? value.toDouble() : 0;
+
+  static String _resolveImageUrl(Uri baseUri, String url) {
+    final candidate = Uri.tryParse(url);
+    if (candidate != null && candidate.hasScheme && candidate.hasAuthority) {
+      return candidate.toString();
+    }
+
+    // The API returns paths such as `/accommodations/images/...`, where the
+    // leading slash is relative to the deployed host but not the API context.
+    final relativePath = url.startsWith('/') ? url.substring(1) : url;
+    return baseUri.resolve(relativePath).toString();
+  }
 
   static int _integer(Object? value, {int fallback = 0}) {
     return value is num ? value.toInt() : fallback;
