@@ -440,7 +440,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
         reservation.status == ReservationStatus.awaitingOthersPayment;
     final inviteOk = invite.status == InviteStatus.pending ||
         invite.status == InviteStatus.accepted;
-    return statusOk && inviteOk;
+    return statusOk && inviteOk && !invite.isPaid;
   }
 
   double _resolveGuestAmount(Reservation reservation,
@@ -463,7 +463,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
         widget.reservation;
 
     final currentInvite = _findCurrentUserInvite();
-    final isGuestView = currentInvite != null;
+    final isGuestView = currentInvite != null && !currentInvite.isOwner;
     final pendingMatch = _pendingInvites.firstWhere(
       (invite) {
         final bookingId = _extractBookingId(invite);
@@ -1389,6 +1389,13 @@ class _GuestTile extends StatelessWidget {
                   style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  guest.isPaid ? 'Pagamento confirmado' : 'Pagamento pendente',
+                  style: text.bodySmall?.copyWith(
+                    color:
+                        guest.isPaid ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
                 ),
                 // Text(
                 //   // formatBRL0(perPersonAmount),

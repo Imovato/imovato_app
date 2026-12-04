@@ -99,7 +99,7 @@ void main() {
         httpClient: MockClient((request) async {
           expect(request.url.path, '/bookings/booking-1/invites');
           return http.Response(
-            '[{"id":"invite-1","guestEmail":"guest@example.com","status":"ACCEPTED"}]',
+            '[{"id":"invite-1","guestEmail":"guest@example.com","status":"ACCEPTED","paid":true,"owner":false}]',
             200,
           );
         }),
@@ -122,6 +122,8 @@ void main() {
     final user = await repository.findUserByEmail('guest@example.com');
 
     expect(invites.single.status, InviteStatus.accepted);
+    expect(invites.single.isPaid, isTrue);
+    expect(invites.single.isOwner, isFalse);
     expect(user?['id'], 'guest-1');
     expect(identityRequest.url.pathSegments,
         ['users', 'email', 'guest@example.com']);
