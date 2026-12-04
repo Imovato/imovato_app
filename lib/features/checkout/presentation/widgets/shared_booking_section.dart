@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
-import 'package:provider/provider.dart';
 import '../../application/shared_booking_controller.dart';
+import '../../application/reservation_providers.dart';
 import '../../domain/booking_invite.dart';
 import '../../../../../app/utils/br_currency.dart';
 
 /// Widget que exibe a seção de "Reserva Compartilhada" dentro do checkout.
 ///
 /// Só é exibido quando o imóvel é do tipo coliving.
-class SharedBookingSection extends StatefulWidget {
+class SharedBookingSection extends ConsumerStatefulWidget {
   final double totalPrice;
   final int maxGuests; // maxOccupancy - 1
 
@@ -20,10 +21,11 @@ class SharedBookingSection extends StatefulWidget {
   });
 
   @override
-  State<SharedBookingSection> createState() => _SharedBookingSectionState();
+  ConsumerState<SharedBookingSection> createState() =>
+      _SharedBookingSectionState();
 }
 
-class _SharedBookingSectionState extends State<SharedBookingSection> {
+class _SharedBookingSectionState extends ConsumerState<SharedBookingSection> {
   bool _expanded = false;
 
   @override
@@ -31,8 +33,14 @@ class _SharedBookingSectionState extends State<SharedBookingSection> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
 
-    return Consumer<SharedBookingController>(
-      builder: (context, ctrl, _) {
+    final scope = SharedBookingScope(
+      bookingId: 'shared-booking',
+      maxGuests: widget.maxGuests,
+    );
+    final ctrl = ref.watch(sharedBookingControllerProvider(scope));
+
+    return Builder(
+      builder: (context) {
         // Expande automaticamente quando há convidados
         if (ctrl.guests.isNotEmpty && !_expanded) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -241,9 +249,11 @@ class _SharedBookingSectionState extends State<SharedBookingSection> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => ChangeNotifierProvider.value(
-        value: ctrl,
-        child: const _AddGuestSheet(),
+      builder: (_) => _AddGuestSheet(
+        scope: SharedBookingScope(
+          bookingId: 'shared-booking',
+          maxGuests: ctrl.maxGuests,
+        ),
       ),
     );
   }
@@ -464,14 +474,16 @@ class _StatusChip extends StatelessWidget {
 
 // ── Bottom sheet adicionar convidado ─────────────────────────────────────────
 
-class _AddGuestSheet extends StatefulWidget {
-  const _AddGuestSheet();
+class _AddGuestSheet extends ConsumerStatefulWidget {
+  const _AddGuestSheet({required this.scope});
+
+  final SharedBookingScope scope;
 
   @override
-  State<_AddGuestSheet> createState() => _AddGuestSheetState();
+  ConsumerState<_AddGuestSheet> createState() => _AddGuestSheetState();
 }
 
-class _AddGuestSheetState extends State<_AddGuestSheet> {
+class _AddGuestSheetState extends ConsumerState<_AddGuestSheet> {
   final _emailCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
@@ -486,8 +498,10 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
 
-    return Consumer<SharedBookingController>(
-      builder: (context, ctrl, _) {
+    final ctrl = ref.watch(sharedBookingControllerProvider(widget.scope));
+
+    return Builder(
+      builder: (context) {
         return Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,

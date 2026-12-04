@@ -4,7 +4,11 @@ Last updated: 2026-12-04
 
 ## Current status
 
-- Current slice: Reservations and checkout
+- Current slice: Shared booking and invitations
+- Status: Complete
+- Last verification: `flutter test` — all tests passed
+- Analyzer: no errors; existing warnings/info remain outside this slice
+- Commit: `feat: migrate shared booking state to riverpod` (see git history for hash)
 - Status: Complete
 - Last verification: `flutter test` — all tests passed
 - Analyzer: no errors; existing warnings/info remain outside this slice
@@ -91,12 +95,16 @@ Verification: focused reservation tests and the full `flutter test` suite pass.
 
 ### Slice 5 — Shared booking and invitations
 
-- [ ] Migrate `SharedBookingController`.
-- [ ] Preserve guest validation, participant calculations, and invite sending.
-- [ ] Scope booking providers to the reservation flow.
-- [ ] Inject `InviteService` through Riverpod.
-- [ ] Add guest, capacity, calculation, and failure tests.
-- [ ] Create `feat: migrate shared booking state to riverpod`.
+- [x] Migrate `SharedBookingController`.
+- [x] Preserve guest validation, participant calculations, and invite sending.
+- [x] Scope booking providers to the reservation flow.
+- [x] Inject `InviteService` through Riverpod.
+- [x] Add guest, capacity, calculation, and failure tests.
+- [x] Run focused tests successfully.
+- [x] Run the full test suite successfully.
+- [x] Create `feat: migrate shared booking state to riverpod`.
+
+Verification: focused shared-booking tests and the full `flutter test` suite pass.
 
 ### Slice 6 — Provider cleanup
 
