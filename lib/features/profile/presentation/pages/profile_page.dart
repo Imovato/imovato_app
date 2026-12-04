@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
-import 'package:provider/provider.dart';
 
 import '../../../../app/router.dart';
-import '../../../auth/presentation/controllers/login_controller.dart';
+import '../../../auth/application/auth_providers.dart';
 import '../../../../shared/widgets/appBar.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final login = context.watch<LoginController>();
+    final login = ref.watch(loginControllerProvider);
 
     if (!login.isLoggedIn) {
       return Scaffold(

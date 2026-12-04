@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:provider/provider.dart' as legacy_provider;
 
 import '../features/auth/application/auth_providers.dart';
-import '../features/auth/presentation/controllers/login_controller.dart';
 import 'router.dart';
 import 'theme/theme.dart';
 
@@ -42,23 +40,16 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return legacy_provider.MultiProvider(
-      providers: [
-        legacy_provider.ChangeNotifierProvider<LoginController>.value(
-          value: ref.read(loginControllerProvider),
-        ),
-      ],
-      child: MaterialApp(
-        title: 'Imovato',
-        debugShowCheckedModeBanner: false,
-        theme: buildLightTheme(),
+    return MaterialApp(
+      title: 'Imovato',
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(),
 // darkTheme: buildDarkTheme(),
 
-        themeMode: ThemeMode.system,
-        initialRoute: widget.demoMode ? Routes.buscar : Routes.welcome,
-        routes: appRoutes,
-        onGenerateRoute: onGenerateRoute,
-      ),
+      themeMode: ThemeMode.system,
+      initialRoute: widget.demoMode ? Routes.buscar : Routes.welcome,
+      routes: appRoutes,
+      onGenerateRoute: onGenerateRoute,
     );
   }
 }

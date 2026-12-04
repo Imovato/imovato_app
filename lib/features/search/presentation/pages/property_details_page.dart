@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
-import 'package:provider/provider.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../../../shared/widgets/appBar.dart';
-import '../../../auth/presentation/controllers/login_controller.dart';
+import '../../../auth/application/auth_providers.dart';
 import '../../domain/property.dart';
 
-class PropertyDetailsPage extends StatefulWidget {
+class PropertyDetailsPage extends ConsumerStatefulWidget {
   final Property property;
 
   const PropertyDetailsPage({super.key, required this.property});
 
   @override
-  State<PropertyDetailsPage> createState() => _PropertyDetailsPageState();
+  ConsumerState<PropertyDetailsPage> createState() =>
+      _PropertyDetailsPageState();
 }
 
-class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
+class _PropertyDetailsPageState extends ConsumerState<PropertyDetailsPage> {
   late final PageController _pageCtrl;
   late final TextEditingController _descCtrl;
   int _page = 0;
@@ -47,22 +48,6 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
       appBar: ImovatoAppBar(
         title: 'Detalhes do imóvel',
         showBack: true,
-        // action: Consumer<ExploreController>(
-        //   builder: (context, controller, _) {
-        //     final isFavorite =
-        //         controller.favorites.any((item) => item.id == p.id);
-        //     return IconButton(
-        //       tooltip: isFavorite
-        //           ? 'Remover dos favoritos'
-        //           : 'Adicionar aos favoritos',
-        //       onPressed: () => controller.toggleFavoriteById(p.id, !isFavorite),
-        //       icon: Icon(
-        //         isFavorite ? Icons.favorite : Icons.favorite_border,
-        //         color: isFavorite ? scheme.primary : scheme.primary,
-        //       ),
-        //     );
-        //   },
-        // ),
       ),
       bottomNavigationBar: _BottomBar(property: p),
       body: ListView(
@@ -404,16 +389,16 @@ class _InfoChip extends StatelessWidget {
   }
 }
 
-class _BottomBar extends StatefulWidget {
+class _BottomBar extends ConsumerStatefulWidget {
   final Property property;
 
   const _BottomBar({required this.property});
 
   @override
-  State<_BottomBar> createState() => _BottomBarState();
+  ConsumerState<_BottomBar> createState() => _BottomBarState();
 }
 
-class _BottomBarState extends State<_BottomBar> {
+class _BottomBarState extends ConsumerState<_BottomBar> {
   int _meses = 1;
 
   void _decrementarMeses() {
@@ -512,7 +497,7 @@ class _BottomBarState extends State<_BottomBar> {
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: () {
-                final loginController = context.read<LoginController>();
+                final loginController = ref.read(loginControllerProvider);
 
                 if (!loginController.isLoggedIn) {
                   showDialog(

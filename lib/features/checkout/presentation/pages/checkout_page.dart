@@ -6,9 +6,8 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
-import 'package:provider/provider.dart' as legacy_provider;
 import '../../../search/domain/property.dart';
-import '../../../auth/presentation/controllers/login_controller.dart';
+import '../../../auth/application/auth_providers.dart';
 import '../../domain/reservation.dart';
 import '../../application/booking_service.dart';
 import '../../application/reservation_providers.dart';
@@ -58,7 +57,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   }
 
   Future<void> _confirmarPagamento() async {
-    final loginCtrl = context.read<LoginController>();
+    final loginCtrl = ref.read(loginControllerProvider);
 
     if (!loginCtrl.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -174,195 +173,188 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     final rentalMonths = _rentalMonths;
     final totalPrice = p.price * rentalMonths;
 
-    return legacy_provider.Consumer<LoginController>(
-      builder: (context, loginCtrl, _) {
-        return Scaffold(
-          appBar: ImovatoAppBar(
-            title: 'Finalizar reserva',
-            showBack: true,
+    final loginCtrl = ref.watch(loginControllerProvider);
+
+    return Scaffold(
+      appBar: ImovatoAppBar(
+        title: 'Finalizar reserva',
+        showBack: true,
+      ),
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, -3))
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        'Total ($rentalMonths ${rentalMonths == 1 ? 'mês' : 'meses'})'),
+                    Text(formatBRL0(totalPrice),
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: (loginCtrl.isLoggedIn && !_loading)
+                      ? _confirmarPagamento
+                      : null,
+                  style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(46)),
+                  child: _loading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Reservar'),
+                ),
+              ),
+            ],
           ),
-          bottomNavigationBar: Container(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 12,
-                    offset: const Offset(0, -3))
-              ],
-            ),
-            child: SafeArea(
-              top: false,
-              child: Row(
+        ),
+      ),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: Stack(
+            children: [
+              ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                            'Total ($rentalMonths ${rentalMonths == 1 ? 'mês' : 'meses'})'),
-                        Text(formatBRL0(totalPrice),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
-                      ],
+                  // Resumo do imóvel
+                  Card(
+                    elevation: 0,
+                    color: scheme.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          ImovatoBorderRadius.circular(ImovatoBorderRadius.xl),
+                      side: BorderSide(color: scheme.outlineVariant),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: (loginCtrl.isLoggedIn && !_loading)
-                          ? _confirmarPagamento
-                          : null,
-                      style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(46)),
-                      child: _loading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Reservar'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: ImovatoBorderRadius.circular(
+                                ImovatoBorderRadius.lg),
+                            child: (p.imagesUrls.isNotEmpty)
+                                ? Image.network(p.imagesUrls.first,
+                                    width: 78, height: 78, fit: BoxFit.cover)
+                                : Container(
+                                    width: 78,
+                                    height: 78,
+                                    color: scheme.surfaceContainerHighest),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(p.title,
+                                    style: text.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        color: scheme.onSurface),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis),
+                                const SizedBox(height: ImovatoSpacing.xxs),
+                                Text('${p.neighborhood}, ${p.city}',
+                                    style: text.bodySmall?.copyWith(
+                                        color: scheme.onSurfaceVariant)),
+                                const SizedBox(height: ImovatoSpacing.xs),
+                                Text('${formatBRL0(p.price)} / mês',
+                                    style: text.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        color: scheme.primary)),
+                                if (_isColiving) ...[
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      Icon(Icons.people_alt_outlined,
+                                          size: 14, color: scheme.primary),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Coliving — convide participantes após reservar',
+                                          style: text.bodySmall?.copyWith(
+                                              color: scheme.primary,
+                                              fontWeight: FontWeight.w600),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 2,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-          body: SafeArea(
-            child: Form(
-              key: _formKey,
-              child: Stack(
-                children: [
-                  ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    children: [
-                      // Resumo do imóvel
-                      Card(
-                        elevation: 0,
-                        color: scheme.onPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: ImovatoBorderRadius.circular(
-                              ImovatoBorderRadius.xl),
-                          side: BorderSide(color: scheme.outlineVariant),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
+
+              // Overlay de login
+              if (!loginCtrl.isLoggedIn)
+                Positioned.fill(
+                  child: Container(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Container(
+                          padding: const EdgeInsets.all(24),
+                          margin: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: scheme.surface,
+                            borderRadius: ImovatoBorderRadius.circular(
+                                ImovatoBorderRadius.lg),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              ClipRRect(
-                                borderRadius: ImovatoBorderRadius.circular(
-                                    ImovatoBorderRadius.lg),
-                                child: (p.imagesUrls.isNotEmpty)
-                                    ? Image.network(p.imagesUrls.first,
-                                        width: 78,
-                                        height: 78,
-                                        fit: BoxFit.cover)
-                                    : Container(
-                                        width: 78,
-                                        height: 78,
-                                        color: scheme.surfaceContainerHighest),
+                              Text(
+                                'Para reservar você precisa estar logado',
+                                style: text.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                                textAlign: TextAlign.center,
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(p.title,
-                                        style: text.titleMedium?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                            color: scheme.onSurface),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis),
-                                    const SizedBox(height: ImovatoSpacing.xxs),
-                                    Text('${p.neighborhood}, ${p.city}',
-                                        style: text.bodySmall?.copyWith(
-                                            color: scheme.onSurfaceVariant)),
-                                    const SizedBox(height: ImovatoSpacing.xs),
-                                    Text('${formatBRL0(p.price)} / mês',
-                                        style: text.titleSmall?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                            color: scheme.primary)),
-                                    if (_isColiving) ...[
-                                      const SizedBox(height: 6),
-                                      Row(
-                                        children: [
-                                          Icon(Icons.people_alt_outlined,
-                                              size: 14, color: scheme.primary),
-                                          const SizedBox(width: 4),
-                                          Flexible(
-                                            child: Text(
-                                              'Coliving — convide participantes após reservar',
-                                              style: text.bodySmall?.copyWith(
-                                                  color: scheme.primary,
-                                                  fontWeight: FontWeight.w600),
-                                              overflow: TextOverflow.ellipsis,
-                                              maxLines: 2,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ],
+                              const SizedBox(height: ImovatoSpacing.md),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton(
+                                  onPressed: () =>
+                                      Navigator.of(context).pushNamed('/login'),
+                                  style: FilledButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(46)),
+                                  child: const Text('Fazer login'),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ],
-                  ),
-
-                  // Overlay de login
-                  if (!loginCtrl.isLoggedIn)
-                    Positioned.fill(
-                      child: Container(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        child: Center(
-                          child: SingleChildScrollView(
-                            child: Container(
-                              padding: const EdgeInsets.all(24),
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: scheme.surface,
-                                borderRadius: ImovatoBorderRadius.circular(
-                                    ImovatoBorderRadius.lg),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Para reservar você precisa estar logado',
-                                    style: text.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w800),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: ImovatoSpacing.md),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: FilledButton(
-                                      onPressed: () => Navigator.of(context)
-                                          .pushNamed('/login'),
-                                      style: FilledButton.styleFrom(
-                                          minimumSize:
-                                              const Size.fromHeight(46)),
-                                      child: const Text('Fazer login'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                     ),
-                ],
-              ),
-            ),
+                  ),
+                ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

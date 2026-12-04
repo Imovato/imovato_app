@@ -4,11 +4,11 @@ Last updated: 2026-12-04
 
 ## Current status
 
-- Current slice: Shared booking and invitations
+- Current slice: Provider cleanup
 - Status: Complete
 - Last verification: `flutter test` — all tests passed
 - Analyzer: no errors; existing warnings/info remain outside this slice
-- Commit: `feat: migrate shared booking state to riverpod` (see git history for hash)
+- Commit: `chore: remove provider dependency` (see git history for hash)
 - Status: Complete
 - Last verification: `flutter test` — all tests passed
 - Analyzer: no errors; existing warnings/info remain outside this slice
@@ -108,12 +108,14 @@ Verification: focused shared-booking tests and the full `flutter test` suite pas
 
 ### Slice 6 — Provider cleanup
 
-- [ ] Migrate remaining service construction to Riverpod providers.
-- [ ] Remove the compatibility bridge.
-- [ ] Remove the `provider` dependency.
-- [ ] Confirm no Provider consumers remain.
-- [ ] Run the complete verification suite.
-- [ ] Create `chore: remove provider dependency`.
+- [x] Migrate remaining service construction to Riverpod providers.
+- [x] Remove the compatibility bridge.
+- [x] Remove the `provider` dependency.
+- [x] Confirm no Provider consumers remain.
+- [x] Run the complete verification suite.
+- [x] Create `chore: remove provider dependency`.
+
+Verification: no legacy Provider references remain, dependencies are resolved, and the full `flutter test` suite passes.
 
 ## Rules for each slice
 
