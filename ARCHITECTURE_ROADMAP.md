@@ -79,11 +79,16 @@ remain until their owning feature slices are migrated.
 
 ### Slice 3 — Explore and search data boundary
 
-- [ ] Consolidate the property model and remove duplicate representations.
-- [ ] Define property DTOs and mappers at the data boundary.
-- [ ] Introduce repositories for locations, properties, and favorites.
-- [ ] Keep demo data as an explicit data source rather than a controller concern.
-- [ ] Add mapping, repository, and failure-state tests.
+- [x] Consolidate the property model and remove duplicate representations.
+- [x] Define property DTOs and mappers at the data boundary.
+- [x] Introduce repositories for locations, properties, and favorites.
+- [x] Keep demo data as an explicit data source rather than a controller concern.
+- [x] Add mapping, repository, query, fallback, and state-transition tests.
+
+Verification: focused repository/explore tests and the full `flutter test` suite
+pass. The new explore/search data and application files analyze cleanly; twelve
+existing presentation deprecation infos remain for the presentation/quality
+slices.
 
 ### Slice 4 — Checkout and reservation data boundary
 
