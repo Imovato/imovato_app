@@ -5,6 +5,7 @@
 class AppConfig {
   const AppConfig({
     this.apiBaseUrl = _defaultApiBaseUrl,
+    this.transactionBaseUrl = _defaultTransactionBaseUrl,
     this.demoMode = false,
     this.environment = 'development',
   });
@@ -13,6 +14,10 @@ class AppConfig {
       : apiBaseUrl = const String.fromEnvironment(
           'IMOVATO_API_BASE_URL',
           defaultValue: _defaultApiBaseUrl,
+        ),
+        transactionBaseUrl = const String.fromEnvironment(
+          'IMOVATO_TRANSACTION_BASE_URL',
+          defaultValue: _defaultTransactionBaseUrl,
         ),
         demoMode = const bool.fromEnvironment(
           'IMOVATO_DEMO',
@@ -24,15 +29,29 @@ class AppConfig {
         );
 
   static const String _defaultApiBaseUrl = 'http://localhost:8080/cadastral';
+  static const String _defaultTransactionBaseUrl =
+      'http://localhost:8080/transacional';
 
   final String apiBaseUrl;
+  final String transactionBaseUrl;
   final bool demoMode;
   final String environment;
 
   Uri get baseUri {
-    final uri = Uri.tryParse(apiBaseUrl);
+    return _parseBaseUri(apiBaseUrl, 'IMOVATO_API_BASE_URL');
+  }
+
+  Uri get transactionUri {
+    return _parseBaseUri(
+      transactionBaseUrl,
+      'IMOVATO_TRANSACTION_BASE_URL',
+    );
+  }
+
+  Uri _parseBaseUri(String value, String variableName) {
+    final uri = Uri.tryParse(value);
     if (uri == null || !uri.hasScheme || !uri.hasAuthority) {
-      throw StateError('Invalid IMOVATO_API_BASE_URL: $apiBaseUrl');
+      throw StateError('Invalid $variableName: $value');
     }
     if (uri.scheme != 'http' && uri.scheme != 'https') {
       throw StateError('Unsupported API URL scheme: ${uri.scheme}');

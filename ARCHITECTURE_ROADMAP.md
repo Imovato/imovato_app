@@ -92,11 +92,17 @@ slices.
 
 ### Slice 4 — Checkout and reservation data boundary
 
-- [ ] Define booking, reservation, and invitation repository contracts.
-- [ ] Move request/response mapping out of controllers and services.
-- [ ] Normalize loading, empty, success, and failure states.
-- [ ] Preserve reservation status updates and invitation flows.
-- [ ] Add contract and state-transition tests.
+- [x] Define booking, reservation, and invitation repository contracts.
+- [x] Move HTTP, authentication headers, JSON decoding, and reservation mapping
+  out of controllers and services.
+- [x] Preserve existing loading, empty, success, and failure behavior for
+  reservation status and invitation flows.
+- [x] Add repository, DTO mapping, authorization, fallback, and state-transition
+  tests.
+
+Verification: focused checkout tests and the full `flutter test` suite pass (28
+tests). New checkout boundary files analyze cleanly; 24 existing checkout
+presentation/controller infos remain for the presentation and quality slices.
 
 ### Slice 5 — Application/use-case organization
 

@@ -1,13 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/providers/core_providers.dart';
 import '../../auth/application/auth_providers.dart';
+import '../data/booking_repository_impl.dart';
+import '../data/invite_repository_impl.dart';
+import '../domain/booking_repository.dart';
 import 'booking_service.dart';
 import 'invite_service.dart';
 import 'reservations_controller.dart';
 import 'shared_booking_controller.dart';
 
+final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
+  return BookingRepositoryImpl(
+    apiClient: ref.watch(transactionApiClientProvider),
+    authRepository: ref.watch(authRepositoryProvider),
+    logger: ref.watch(appLoggerProvider),
+  );
+});
+
 final bookingServiceProvider = Provider<BookingService>((ref) {
-  return BookingService();
+  return BookingService(repository: ref.watch(bookingRepositoryProvider));
 });
 
 final reservationsControllerProvider =
@@ -18,8 +30,17 @@ final reservationsControllerProvider =
   );
 });
 
+final inviteRepositoryProvider = Provider<InviteRepository>((ref) {
+  return InviteRepositoryImpl(
+    transactionClient: ref.watch(transactionApiClientProvider),
+    identityClient: ref.watch(apiClientProvider),
+    authRepository: ref.watch(authRepositoryProvider),
+    logger: ref.watch(appLoggerProvider),
+  );
+});
+
 final inviteServiceProvider = Provider<InviteService>((ref) {
-  return InviteService();
+  return InviteService(repository: ref.watch(inviteRepositoryProvider));
 });
 
 class SharedBookingScope {

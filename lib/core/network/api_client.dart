@@ -47,6 +47,14 @@ class ApiClient {
     return request('DELETE', path, headers: headers);
   }
 
+  Future<http.Response> patch(
+    String path, {
+    Map<String, String>? headers,
+    Object? body,
+  }) {
+    return request('PATCH', path, headers: headers, body: body);
+  }
+
   Future<http.Response> request(
     String method,
     String path, {

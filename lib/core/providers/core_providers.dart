@@ -26,3 +26,17 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     logger: ref.watch(appLoggerProvider),
   );
 });
+
+final transactionApiClientProvider = Provider<ApiClient>((ref) {
+  final config = ref.watch(appConfigProvider);
+  return ApiClient(
+    config: AppConfig(
+      apiBaseUrl: config.transactionBaseUrl,
+      transactionBaseUrl: config.transactionBaseUrl,
+      demoMode: config.demoMode,
+      environment: config.environment,
+    ),
+    httpClient: ref.watch(httpClientProvider),
+    logger: ref.watch(appLoggerProvider),
+  );
+});
