@@ -33,15 +33,17 @@ class ExplorePage extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => LocalizacaoSheet(
-        cidades: controller.locations,
-        initialValue:
-            LocalizacaoSheet.findCity(controller.locations, controller.cidade),
+      builder: (_) => LocationPickerSheet(
+        locations: controller.locations,
+        initialValue: LocationPickerSheet.findLocation(
+          controller.locations,
+          controller.selectedLocationLabel,
+        ),
       ),
     );
 
     if (selected != null && context.mounted) {
-      await controller.setCidade(selected);
+      await controller.setLocation(selected);
       if (!context.mounted) return;
       Navigator.pushReplacementNamed(context, Routes.buscar);
     }

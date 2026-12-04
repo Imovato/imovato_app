@@ -4,7 +4,7 @@ class Property {
   final String address;         // endereço
   final String streetNumber;    // número da rua
   final String neighborhood;    // bairro
-  final String city;            // cidade
+  final String city;            // city
   final String state;           // estado (ex: RS)
   final String? description;    // descrição
   final double price;           // preço mensal

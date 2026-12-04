@@ -20,7 +20,7 @@ class ImovatoAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBackPressed;
   final Widget? action;
 
-  /// Rótulo da localização (ex: cidade selecionada). Quando não-nulo,
+  /// Location label (for example, the selected city). When non-null,
   /// exibe uma linha clicável abaixo do título.
   final String? location;
 

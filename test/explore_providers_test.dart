@@ -66,9 +66,9 @@ void main() {
     await controller.loadLocations();
     final selected = controller.locations.last;
 
-    await controller.setCidade(selected);
+    await controller.setLocation(selected);
 
-    expect(controller.cidade, selected.label);
+    expect(controller.selectedLocationLabel, selected.label);
     expect(controller.filters.city, selected.city);
     expect(controller.filters.state, selected.state);
     expect(controller.results, isNotEmpty);

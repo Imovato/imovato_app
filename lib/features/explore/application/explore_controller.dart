@@ -116,10 +116,10 @@ class _Undefined {
 class ExploreController extends ChangeNotifier {
   ExploreController(
       {double initialValor = 500,
-      String initialCidade = '',
+      String initialLocationLabel = '',
       this.useMockData = false})
       : _valorSelecionado = initialValor,
-        _cidade = initialCidade,
+        _selectedLocationLabel = initialLocationLabel,
         _filters = SearchFilters();
 
   final bool useMockData;
@@ -128,8 +128,8 @@ class ExploreController extends ChangeNotifier {
   double _valorSelecionado;
   double get valorSelecionado => _valorSelecionado;
 
-  String _cidade;
-  String get cidade => _cidade;
+  String _selectedLocationLabel;
+  String get selectedLocationLabel => _selectedLocationLabel;
 
   List<LocationOption> _locations = const [];
   List<LocationOption> get locations => List.unmodifiable(_locations);
@@ -167,8 +167,8 @@ class ExploreController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setCidade(LocationOption value) async {
-    _cidade = value.label;
+  Future<void> setLocation(LocationOption value) async {
+    _selectedLocationLabel = value.label;
 
     _filters = _filters.copyWith(
       city: value.city,
