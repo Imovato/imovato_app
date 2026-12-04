@@ -3,11 +3,14 @@ import '../domain/reservation.dart';
 import 'booking_service.dart';
 
 class ReservationsController extends ChangeNotifier {
-  ReservationsController({this.demoMode = false});
+  ReservationsController({
+    this.demoMode = false,
+    BookingService? bookingService,
+  }) : _bookingService = bookingService ?? BookingService();
 
   final bool demoMode;
   final List<Reservation> _reservations = [];
-  final BookingService _bookingService = BookingService();
+  final BookingService _bookingService;
 
   bool _loading = false;
   String? _errorMessage;

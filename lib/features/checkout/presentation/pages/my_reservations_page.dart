@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../../app/router.dart';
 import '../../domain/reservation.dart';
-import '../../application/reservations_controller.dart';
+import '../../application/reservation_providers.dart';
 import '../../../auth/presentation/controllers/login_controller.dart';
 
-class MyReservationsPage extends StatefulWidget {
+class MyReservationsPage extends ConsumerStatefulWidget {
   const MyReservationsPage({super.key});
 
   @override
-  State<MyReservationsPage> createState() => _MyReservationsPageState();
+  ConsumerState<MyReservationsPage> createState() => _MyReservationsPageState();
 }
 
-class _MyReservationsPageState extends State<MyReservationsPage> {
+class _MyReservationsPageState extends ConsumerState<MyReservationsPage> {
   bool _loadedOnce = false;
 
   @override
@@ -27,7 +28,7 @@ class _MyReservationsPageState extends State<MyReservationsPage> {
     final loginController = context.read<LoginController>();
     final userId = loginController.userId;
     if (loginController.isLoggedIn && userId != null && userId.isNotEmpty) {
-      context.read<ReservationsController>().loadReservationsByUserId(userId);
+      ref.read(reservationsControllerProvider).loadReservationsByUserId(userId);
       _loadedOnce = true;
     }
   }
@@ -101,8 +102,9 @@ class _MyReservationsPageState extends State<MyReservationsPage> {
         backgroundColor: scheme.surface,
         elevation: 0,
       ),
-      body: Consumer<ReservationsController>(
-        builder: (context, controller, _) {
+      body: Builder(
+        builder: (context) {
+          final controller = ref.watch(reservationsControllerProvider);
           final reservations = controller.reservations;
 
           if (controller.isLoading) {
@@ -228,8 +230,8 @@ class _MyReservationsPageState extends State<MyReservationsPage> {
             final loginCtrl = context.read<LoginController>();
             final userId = loginCtrl.userId;
             if (userId != null && userId.isNotEmpty) {
-              context
-                  .read<ReservationsController>()
+              ref
+                  .read(reservationsControllerProvider)
                   .loadReservationsByUserId(userId);
             }
           }

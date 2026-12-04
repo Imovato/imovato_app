@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
-import 'package:provider/provider.dart';
+import 'package:provider/provider.dart' as legacy_provider;
 import '../../../search/domain/property.dart';
 import '../../../auth/presentation/controllers/login_controller.dart';
 import '../../domain/reservation.dart';
 import '../../application/booking_service.dart';
+import '../../application/reservation_providers.dart';
 
-class CheckoutPage extends StatefulWidget {
+class CheckoutPage extends ConsumerStatefulWidget {
   final Property property;
   const CheckoutPage({super.key, required this.property});
 
   @override
-  State<CheckoutPage> createState() => _CheckoutPageState();
+  ConsumerState<CheckoutPage> createState() => _CheckoutPageState();
 }
 
-class _CheckoutPageState extends State<CheckoutPage> {
+class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   final _formKey = GlobalKey<FormState>();
-  final _bookingService = BookingService();
+  late final BookingService _bookingService;
 
   // cartão
   final _cardCtrl = TextEditingController();
@@ -36,6 +38,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
   int _rentalMonths = 1;
 
   bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bookingService = ref.read(bookingServiceProvider);
+  }
 
   bool get _isColiving =>
       widget.property.accommodationType.toLowerCase().contains('coliving');
@@ -166,7 +174,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final rentalMonths = _rentalMonths;
     final totalPrice = p.price * rentalMonths;
 
-    return Consumer<LoginController>(
+    return legacy_provider.Consumer<LoginController>(
       builder: (context, loginCtrl, _) {
         return Scaffold(
           appBar: ImovatoAppBar(

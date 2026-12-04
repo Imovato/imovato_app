@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:provider/provider.dart' as legacy_provider;
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../domain/reservation.dart';
-import '../../application/reservations_controller.dart';
+import '../../application/reservation_providers.dart';
 import '../../application/booking_service.dart';
 import '../../application/shared_booking_controller.dart';
 import '../../application/invite_service.dart';
 import '../../domain/booking_invite.dart';
 import '../../../../shared/services/auth_storage_service.dart';
 
-class ReservationStatusPage extends StatefulWidget {
+class ReservationStatusPage extends ConsumerStatefulWidget {
   final Reservation reservation;
 
   const ReservationStatusPage({
@@ -22,11 +23,12 @@ class ReservationStatusPage extends StatefulWidget {
   });
 
   @override
-  State<ReservationStatusPage> createState() => _ReservationStatusPageState();
+  ConsumerState<ReservationStatusPage> createState() =>
+      _ReservationStatusPageState();
 }
 
-class _ReservationStatusPageState extends State<ReservationStatusPage> {
-  final BookingService _bookingService = BookingService();
+class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
+  late final BookingService _bookingService;
   final AuthStorageService _authStorage = AuthStorageService();
   final InviteService _inviteService = InviteService();
   bool _isProcessingPayment = false;
@@ -49,6 +51,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
   @override
   void initState() {
     super.initState();
+    _bookingService = ref.read(bookingServiceProvider);
     final maxGuests = (widget.reservation.maxOccupancy - 1).clamp(0, 99);
     _sharedBookingCtrl = SharedBookingController(
       maxGuests: maxGuests,
@@ -78,10 +81,10 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
     }
 
     // Garante que a reserva está no controller para que as atualizações de
-    // status reflitam na tela via context.watch<ReservationsController>()
+    // status reflitam na tela via Riverpod.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final controller = context.read<ReservationsController>();
+      final controller = ref.read(reservationsControllerProvider);
       if (controller.getReservationById(widget.reservation.id) == null) {
         controller.addReservation(widget.reservation);
       }
@@ -124,7 +127,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
                 if (!mounted) return;
 
                 if (success) {
-                  final controller = context.read<ReservationsController>();
+                  final controller = ref.read(reservationsControllerProvider);
                   controller.removeReservation(widget.reservation.id);
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -177,7 +180,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
       if (success) {
         setState(() => _paymentDone = true);
 
-        final controller = context.read<ReservationsController>();
+        final controller = ref.read(reservationsControllerProvider);
         final currentInvite = _findCurrentUserInvite();
         final isSharedFlow = widget.reservation.isColiving ||
             currentInvite != null ||
@@ -459,7 +462,7 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
     final textTheme = Theme.of(context).textTheme;
 
     // Buscar a reserva atualizada do controller
-    final controller = context.watch<ReservationsController>();
+    final controller = ref.watch(reservationsControllerProvider);
     final reservation = controller.getReservationById(widget.reservation.id) ??
         widget.reservation;
 
@@ -641,7 +644,8 @@ class _ReservationStatusPageState extends State<ReservationStatusPage> {
             // ── Seção de convidados coliving ──────────────────────────
             if (reservation.isColiving &&
                 reservation.status != ReservationStatus.cancelled)
-              ChangeNotifierProvider<SharedBookingController>.value(
+              legacy_provider
+                  .ChangeNotifierProvider<SharedBookingController>.value(
                 value: _sharedBookingCtrl,
                 child: _ColivingInviteSection(
                   reservation: reservation,
@@ -1092,9 +1096,10 @@ class _ColivingInviteSectionState extends State<_ColivingInviteSection> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
 
-    return ChangeNotifierProvider<SharedBookingController>.value(
+    return legacy_provider
+        .ChangeNotifierProvider<SharedBookingController>.value(
       value: widget.sharedCtrl,
-      child: Consumer<SharedBookingController>(
+      child: legacy_provider.Consumer<SharedBookingController>(
         builder: (context, ctrl, _) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

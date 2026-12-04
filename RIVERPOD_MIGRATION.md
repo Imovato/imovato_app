@@ -4,7 +4,11 @@ Last updated: 2026-12-04
 
 ## Current status
 
-- Current slice: Explore, search, and favorites
+- Current slice: Reservations and checkout
+- Status: Complete
+- Last verification: `flutter test` — all tests passed
+- Analyzer: no errors; existing warnings/info remain outside this slice
+- Commit: `feat: migrate reservations state to riverpod` (see git history for hash)
 - Status: Complete
 - Last verification: `flutter test` — all tests passed
 - Analyzer: no errors; existing warnings/info remain outside this slice
@@ -74,12 +78,16 @@ Verification: focused explore tests and the full `flutter test` suite pass.
 
 ### Slice 4 — Reservations and checkout
 
-- [ ] Migrate `ReservationsController`.
-- [ ] Preserve reservation mapping, merging, status updates, and loading/errors.
-- [ ] Inject `BookingService` through Riverpod.
-- [ ] Migrate reservation and checkout consumers.
-- [ ] Add mapping and status-transition tests.
-- [ ] Create `feat: migrate reservations state to riverpod`.
+- [x] Migrate `ReservationsController`.
+- [x] Preserve reservation mapping, merging, status updates, and loading/errors.
+- [x] Inject `BookingService` through Riverpod.
+- [x] Migrate reservation and checkout consumers.
+- [x] Add mapping and status-transition tests.
+- [x] Run focused tests successfully.
+- [x] Run the full test suite successfully.
+- [x] Create `feat: migrate reservations state to riverpod`.
+
+Verification: focused reservation tests and the full `flutter test` suite pass.
 
 ### Slice 5 — Shared booking and invitations
 
