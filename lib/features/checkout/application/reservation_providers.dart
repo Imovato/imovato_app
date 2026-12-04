@@ -32,6 +32,7 @@ final reservationsControllerProvider =
   return ReservationsController(
     demoMode: ref.watch(demoModeProvider),
     bookingService: ref.watch(bookingServiceProvider),
+    inviteService: ref.watch(inviteServiceProvider),
   );
 });
 

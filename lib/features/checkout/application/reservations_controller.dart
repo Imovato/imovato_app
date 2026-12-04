@@ -3,16 +3,20 @@ import 'package:flutter/material.dart';
 import '../data/reservation_dto.dart';
 import '../domain/reservation.dart';
 import 'booking_service.dart';
+import 'invite_service.dart';
 
 class ReservationsController extends ChangeNotifier {
   ReservationsController({
     this.demoMode = false,
     BookingService? bookingService,
-  }) : _bookingService = bookingService ?? BookingService();
+    InviteService? inviteService,
+  })  : _bookingService = bookingService ?? BookingService(),
+        _inviteService = inviteService;
 
   final bool demoMode;
   final List<Reservation> _reservations = [];
   final BookingService _bookingService;
+  final InviteService? _inviteService;
 
   bool _loading = false;
   String? _errorMessage;
@@ -28,7 +32,16 @@ class ReservationsController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      final incoming = (await _bookingService.getBookingsByUserId(userId))
+      final bookings = await _bookingService.getBookingsByUserId(userId);
+      final pendingBookingIds = _inviteService == null
+          ? const <String>{}
+          : (await _inviteService.getPendingInvites())
+              .map(_bookingIdFromInvite)
+              .whereType<String>()
+              .toSet();
+      final incoming = bookings
+          .where((booking) =>
+              !pendingBookingIds.contains(_bookingIdFromBooking(booking)))
           .map((booking) => ReservationDto.fromJson(booking).toDomain())
           .toList();
       final merged = incoming.map((reservation) {
@@ -55,6 +68,16 @@ class ReservationsController extends ChangeNotifier {
       _loading = false;
       notifyListeners();
     }
+  }
+
+  String? _bookingIdFromInvite(Map<String, dynamic> invite) {
+    return invite['bookingId']?.toString() ?? invite['booking_id']?.toString();
+  }
+
+  String? _bookingIdFromBooking(Map<String, dynamic> booking) {
+    return booking['bookingId']?.toString() ??
+        booking['booking_id']?.toString() ??
+        booking['id']?.toString();
   }
 
   Reservation? _find(String id) {
