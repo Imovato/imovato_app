@@ -4,7 +4,11 @@ Last updated: 2026-12-04
 
 ## Current status
 
-- Current slice: Foundation + login authentication
+- Current slice: Registration authentication
+- Status: Complete
+- Last verification: `flutter test` — all tests passed
+- Analyzer: no errors; existing warnings/info remain outside this slice
+- Commit: `feat: migrate registration state to riverpod` (see git history for hash)
 - Status: Complete
 - Last verification: `flutter test` — all tests passed
 - Analyzer: no errors; existing warnings/info remain outside this slice
@@ -41,11 +45,15 @@ Verification: focused auth tests and the full `flutter test` suite pass.
 
 ### Slice 2 — Registration authentication
 
-- [ ] Migrate `RegisterController` to Riverpod.
-- [ ] Migrate registration-page reads and loading state.
-- [ ] Add registration success, failure, and loading tests.
-- [ ] Remove registration’s Provider usage.
-- [ ] Create `feat: migrate registration state to riverpod`.
+- [x] Migrate `RegisterController` to Riverpod.
+- [x] Migrate registration-page reads and loading state.
+- [x] Add registration success, failure, and loading tests.
+- [x] Remove registration’s Provider usage.
+- [x] Run focused tests successfully.
+- [x] Run the full test suite successfully.
+- [x] Create `feat: migrate registration state to riverpod`.
+
+Verification: focused registration tests and the full `flutter test` suite pass.
 
 ### Slice 3 — Explore, search, and favorites
 

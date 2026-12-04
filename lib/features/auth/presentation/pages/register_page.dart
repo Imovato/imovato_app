@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
-import 'package:provider/provider.dart';
-import '../controllers/register_controller.dart';
-import '../../../../../app/router.dart';
+import '../../application/auth_providers.dart';
 
-class RegisterPage extends StatefulWidget {
+class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
   @override
-  State<RegisterPage> createState() => _RegisterPageState();
+  ConsumerState<RegisterPage> createState() => _RegisterPageState();
 }
 
-class _RegisterPageState extends State<RegisterPage> {
+class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _idCtrl = TextEditingController();
@@ -53,7 +52,7 @@ class _RegisterPageState extends State<RegisterPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final controller = context.read<RegisterController>();
+    final controller = ref.read(registerControllerProvider);
     final ok = await controller.signUp(
       id: _idCtrl.text.trim().isEmpty ? null : _idCtrl.text.trim(),
       userName: _userNameCtrl.text.trim(),
@@ -79,6 +78,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = ref.watch(registerControllerProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -244,26 +244,22 @@ class _RegisterPageState extends State<RegisterPage> {
                             },
                           ),
                           const SizedBox(height: ImovatoSpacing.xl),
-                          Consumer<RegisterController>(
-                            builder: (_, controller, __) {
-                              return FilledButton.icon(
-                                onPressed: controller.loading ? null : _submit,
-                                icon: controller.loading
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(Icons.person_add),
-                                label: Text(
-                                  controller.loading
-                                      ? 'Criando conta...'
-                                      : 'Cadastrar',
-                                ),
-                              );
-                            },
+                          FilledButton.icon(
+                            onPressed: controller.loading ? null : _submit,
+                            icon: controller.loading
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.person_add),
+                            label: Text(
+                              controller.loading
+                                  ? 'Criando conta...'
+                                  : 'Cadastrar',
+                            ),
                           ),
                         ],
                       ),

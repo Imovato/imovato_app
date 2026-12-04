@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class RegisterController extends ChangeNotifier {
+  RegisterController({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
   bool loading = false;
 
   Future<bool> signUp({
@@ -34,7 +37,7 @@ class RegisterController extends ChangeNotifier {
 
       final url = Uri.parse('http://34.200.81.3/cadastral/users');
 
-      final response = await http.post(
+      final response = await _client.post(
         url,
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
@@ -46,7 +49,8 @@ class RegisterController extends ChangeNotifier {
       if (response.statusCode == 200 || response.statusCode == 201) {
         return true;
       } else {
-        debugPrint('Erro ao registrar: ${response.statusCode} - ${response.body}');
+        debugPrint(
+            'Erro ao registrar: ${response.statusCode} - ${response.body}');
         return false;
       }
     } catch (e) {
