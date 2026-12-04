@@ -62,6 +62,16 @@ class _FakeInviteRepository implements InviteRepository {
       {'success': true};
 
   @override
+  Future<Map<String, dynamic>> respondToInvite({
+    required String inviteId,
+    required InviteStatus action,
+  }) async =>
+      {
+        'inviteId': inviteId,
+        'status': action.name.toUpperCase(),
+      };
+
+  @override
   Future<Map<String, dynamic>?> findUserByEmail(String email) async => {
         'id': 'guest-1',
         'email': email,
@@ -108,5 +118,9 @@ void main() {
     expect((await actions.loadForBooking('booking-1')).single.guestEmail,
         'guest@example.com');
     await actions.send(bookingId: 'booking-1', guestId: 'guest-1');
+    await actions.respond(
+      inviteId: 'invite-1',
+      action: InviteStatus.accepted,
+    );
   });
 }

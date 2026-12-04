@@ -4,6 +4,7 @@ import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../application/checkout_actions.dart';
 import '../../application/reservation_providers.dart';
+import '../../domain/booking_invite.dart';
 
 class PendingInvitesPage extends ConsumerStatefulWidget {
   const PendingInvitesPage({super.key});
@@ -18,6 +19,7 @@ class _PendingInvitesPageState extends ConsumerState<PendingInvitesPage> {
   List<Map<String, dynamic>> _invites = [];
   bool _isLoading = true;
   String? _error;
+  String? _respondingInviteId;
 
   @override
   void initState() {
@@ -38,6 +40,40 @@ class _PendingInvitesPageState extends ConsumerState<PendingInvitesPage> {
       setState(() => _error = e.toString().replaceAll('Exception: ', ''));
     } finally {
       setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _respondToInvite(
+    String inviteId,
+    InviteStatus action,
+  ) async {
+    setState(() => _respondingInviteId = inviteId);
+    try {
+      await _invitationActions.respond(inviteId: inviteId, action: action);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            action == InviteStatus.accepted
+                ? 'Convite aceito com sucesso.'
+                : 'Convite recusado.',
+          ),
+        ),
+      );
+      await _loadInvites();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Não foi possível responder ao convite: '
+            '${error.toString().replaceFirst('Exception: ', '')}',
+          ),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _respondingInviteId = null);
     }
   }
 
@@ -134,10 +170,16 @@ class _PendingInvitesPageState extends ConsumerState<PendingInvitesPage> {
             invite: _invites[index],
             scheme: scheme,
             text: text,
+            isResponding: _respondingInviteId == _inviteId(_invites[index]),
+            onRespond: _respondToInvite,
           );
         },
       ),
     );
+  }
+
+  String? _inviteId(Map<String, dynamic> invite) {
+    return invite['inviteId']?.toString() ?? invite['id']?.toString();
   }
 }
 
@@ -145,11 +187,15 @@ class _InviteCard extends StatelessWidget {
   final Map<String, dynamic> invite;
   final ColorScheme scheme;
   final TextTheme text;
+  final bool isResponding;
+  final Future<void> Function(String inviteId, InviteStatus action) onRespond;
 
   const _InviteCard({
     required this.invite,
     required this.scheme,
     required this.text,
+    required this.isResponding,
+    required this.onRespond,
   });
 
   @override
@@ -158,18 +204,16 @@ class _InviteCard extends StatelessWidget {
         invite['booking_id']?.toString() ??
         invite['id']?.toString() ??
         '—';
-    final guestId =
-        invite['guestId']?.toString() ?? invite['guest_id']?.toString() ?? '—';
-    final guestName = invite['guestName']?.toString() ??
-        invite['guest_name']?.toString() ??
-        invite['userName']?.toString();
-    final guestEmail = invite['guestEmail']?.toString() ??
-        invite['guest_email']?.toString() ??
-        invite['email']?.toString();
+    final inviteId = invite['inviteId']?.toString() ?? invite['id']?.toString();
+    final propertyTitle = invite['propertyTitle']?.toString() ??
+        invite['property_title']?.toString() ??
+        'Reserva #$bookingId';
+    final propertyAddress = invite['propertyAddress']?.toString() ??
+        invite['property_address']?.toString();
+    final hostName =
+        invite['hostName']?.toString() ?? invite['host_name']?.toString();
+    final shareAmount = invite['shareAmount'] ?? invite['share_amount'];
     final status = invite['status']?.toString() ?? 'PENDING';
-    final createdAt = invite['createdAt']?.toString() ??
-        invite['created_at']?.toString() ??
-        '';
 
     return Card(
       elevation: 2,
@@ -199,16 +243,16 @@ class _InviteCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Reserva #$bookingId',
+                        propertyTitle,
                         style: text.titleSmall
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
-                      if (createdAt.isNotEmpty)
-                        Text(
-                          _formatDate(createdAt),
-                          style: text.bodySmall?.copyWith(
-                              color: scheme.onSurface.withValues(alpha: 0.5)),
+                      Text(
+                        'Reserva #$bookingId',
+                        style: text.bodySmall?.copyWith(
+                          color: scheme.onSurface.withValues(alpha: 0.5),
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -218,58 +262,59 @@ class _InviteCard extends StatelessWidget {
 
             const Divider(height: 24),
 
-            // Convidado
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: scheme.secondaryContainer,
-                  child: Text(
-                    (guestName ?? guestEmail ?? guestId)[0].toUpperCase(),
-                    style: TextStyle(
-                        color: scheme.onSecondaryContainer,
-                        fontWeight: FontWeight.bold),
-                  ),
+            if (propertyAddress != null) Text(propertyAddress),
+            if (hostName != null)
+              Text(
+                'Anfitrião: $hostName',
+                style: text.bodySmall?.copyWith(
+                  color: scheme.onSurface.withValues(alpha: 0.6),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (guestName != null)
-                        Text(guestName,
-                            style: text.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w600)),
-                      if (guestEmail != null)
-                        Text(guestEmail,
-                            style: text.bodySmall?.copyWith(
-                                color:
-                                    scheme.onSurface.withValues(alpha: 0.6))),
-                      if (guestName == null && guestEmail == null)
-                        Text('ID: $guestId',
-                            style: text.bodySmall?.copyWith(
-                                color:
-                                    scheme.onSurface.withValues(alpha: 0.6))),
-                    ],
+              ),
+            if (shareAmount != null)
+              Text(
+                'Sua parte: R\$ ${_formatAmount(shareAmount)}',
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            if (status.toUpperCase() == 'PENDING' && inviteId != null) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: isResponding
+                          ? null
+                          : () => onRespond(inviteId, InviteStatus.declined),
+                      child: const Text('Recusar'),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: isResponding
+                          ? null
+                          : () => onRespond(inviteId, InviteStatus.accepted),
+                      child: isResponding
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Aceitar'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  String _formatDate(String raw) {
-    try {
-      final dt = DateTime.parse(raw);
-      return '${dt.day.toString().padLeft(2, '0')}/'
-          '${dt.month.toString().padLeft(2, '0')}/'
-          '${dt.year}';
-    } catch (_) {
-      return raw;
-    }
+  String _formatAmount(Object value) {
+    final amount = double.tryParse(value.toString());
+    if (amount == null) return value.toString();
+    return amount.toStringAsFixed(2).replaceAll('.', ',');
   }
 }
 

@@ -15,6 +15,13 @@ class InviteService {
     return _repository.sendInvite(bookingId: bookingId, guestId: guestId);
   }
 
+  Future<Map<String, dynamic>> respondToInvite({
+    required String inviteId,
+    required InviteStatus action,
+  }) {
+    return _repository.respondToInvite(inviteId: inviteId, action: action);
+  }
+
   Future<Map<String, dynamic>?> findUserByEmail(String email) {
     return _repository.findUserByEmail(email);
   }
@@ -39,6 +46,13 @@ class _UnconfiguredInviteRepository implements InviteRepository {
   Future<Map<String, dynamic>> sendInvite({
     required String bookingId,
     required String guestId,
+  }) async =>
+      _error();
+
+  @override
+  Future<Map<String, dynamic>> respondToInvite({
+    required String inviteId,
+    required InviteStatus action,
   }) async =>
       _error();
 

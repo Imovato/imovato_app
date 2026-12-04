@@ -1,4 +1,5 @@
 import '../domain/booking_repository.dart';
+import '../domain/booking_invite.dart';
 
 /// Application-level orchestration for booking workflows.
 ///
@@ -57,6 +58,13 @@ class InvitationActions {
   Future<void> send(
       {required String bookingId, required String guestId}) async {
     await _repository.sendInvite(bookingId: bookingId, guestId: guestId);
+  }
+
+  Future<void> respond({
+    required String inviteId,
+    required InviteStatus action,
+  }) async {
+    await _repository.respondToInvite(inviteId: inviteId, action: action);
   }
 
   Future<dynamic> loadForBooking(String bookingId) {

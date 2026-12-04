@@ -126,4 +126,39 @@ void main() {
     expect(identityRequest.url.pathSegments,
         ['users', 'email', 'guest@example.com']);
   });
+
+  test('invite repository responds to an invitation', () async {
+    late http.Request request;
+    final repository = InviteRepositoryImpl(
+      transactionClient: ApiClient(
+        config: const AppConfig(apiBaseUrl: 'https://api.example.com'),
+        httpClient: MockClient((incoming) async {
+          request = incoming;
+          return http.Response(
+            '{"inviteId":"invite-1","status":"ACCEPTED"}',
+            200,
+          );
+        }),
+        logger: const NoopLogger(),
+      ),
+      identityClient: ApiClient(
+        config: const AppConfig(apiBaseUrl: 'https://identity.example.com'),
+        httpClient: MockClient((_) async => http.Response('{}', 200)),
+        logger: const NoopLogger(),
+      ),
+      authRepository: _FakeAuthRepository(),
+      logger: const NoopLogger(),
+    );
+
+    final result = await repository.respondToInvite(
+      inviteId: 'invite-1',
+      action: InviteStatus.accepted,
+    );
+
+    expect(result['status'], 'ACCEPTED');
+    expect(request.method, 'PATCH');
+    expect(request.url.path, '/invites/invite-1/respond');
+    expect(request.body, '{"action":"ACCEPTED"}');
+    expect(request.headers['authorization'], 'Bearer token-123');
+  });
 }

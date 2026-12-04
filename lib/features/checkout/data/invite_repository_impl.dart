@@ -41,6 +41,23 @@ class InviteRepositoryImpl implements InviteRepository {
   }
 
   @override
+  Future<Map<String, dynamic>> respondToInvite({
+    required String inviteId,
+    required InviteStatus action,
+  }) async {
+    final response = await _sendTransaction(
+      'PATCH',
+      '/invites/$inviteId/respond',
+      body: jsonEncode({'action': action.name.toUpperCase()}),
+    );
+    if (response.body.isEmpty) return {'success': true};
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    return {'success': true};
+  }
+
+  @override
   Future<Map<String, dynamic>?> findUserByEmail(String email) async {
     try {
       final response = await _sendIdentity(

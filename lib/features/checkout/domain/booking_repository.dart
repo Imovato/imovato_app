@@ -27,6 +27,11 @@ abstract interface class InviteRepository {
     required String guestId,
   });
 
+  Future<Map<String, dynamic>> respondToInvite({
+    required String inviteId,
+    required InviteStatus action,
+  });
+
   Future<Map<String, dynamic>?> findUserByEmail(String email);
   Future<List<Map<String, dynamic>>> getPendingInvites();
   Future<List<BookingInvite>> getInvites(String bookingId);
