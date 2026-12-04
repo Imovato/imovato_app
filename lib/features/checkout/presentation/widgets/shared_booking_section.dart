@@ -363,6 +363,12 @@ class _GuestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final displayName = invite.guestName?.trim().isNotEmpty == true
+        ? invite.guestName!.trim()
+        : invite.guestEmail.trim().isNotEmpty
+            ? invite.guestEmail.trim()
+            : 'Convidado';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -376,9 +382,7 @@ class _GuestTile extends StatelessWidget {
             radius: 18,
             backgroundColor: scheme.primaryContainer,
             child: Text(
-              invite.guestName?.isNotEmpty == true
-                  ? invite.guestName![0].toUpperCase()
-                  : invite.guestEmail[0].toUpperCase(),
+              displayName[0].toUpperCase(),
               style: TextStyle(
                 color: scheme.primary,
                 fontWeight: FontWeight.w700,
@@ -391,11 +395,12 @@ class _GuestTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  invite.guestName ?? invite.guestEmail,
+                  displayName,
                   style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (invite.guestName != null)
+                if (invite.guestName?.trim().isNotEmpty == true &&
+                    invite.guestEmail.trim().isNotEmpty)
                   Text(
                     invite.guestEmail,
                     style: text.bodySmall?.copyWith(color: Colors.black54),

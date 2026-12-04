@@ -1352,6 +1352,14 @@ class _GuestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final guestName = guest.guestName?.toString().trim() ?? '';
+    final guestEmail = guest.guestEmail?.toString().trim() ?? '';
+    final displayName = guestName.isNotEmpty
+        ? guestName
+        : guestEmail.isNotEmpty
+            ? guestEmail
+            : 'Convidado';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1365,7 +1373,7 @@ class _GuestTile extends StatelessWidget {
             radius: 18,
             backgroundColor: scheme.primaryContainer,
             child: Text(
-              (guest.guestName ?? guest.guestEmail)[0].toUpperCase(),
+              displayName[0].toUpperCase(),
               style: TextStyle(
                   color: scheme.onPrimaryContainer,
                   fontWeight: FontWeight.bold),
@@ -1377,7 +1385,7 @@ class _GuestTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  guest.guestName ?? guest.guestEmail,
+                  displayName,
                   style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
