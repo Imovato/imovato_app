@@ -5,7 +5,6 @@ import 'package:provider/provider.dart' as legacy_provider;
 import '../features/auth/application/auth_providers.dart';
 import '../features/auth/presentation/controllers/login_controller.dart';
 import '../features/checkout/application/reservations_controller.dart';
-import '../features/explore/application/explore_controller.dart';
 import 'router.dart';
 import 'theme/theme.dart';
 
@@ -46,12 +45,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return legacy_provider.MultiProvider(
       providers: [
-        legacy_provider.ChangeNotifierProvider<ExploreController>(
-          create: (_) => ExploreController(
-            initialValor: 1000,
-            useMockData: widget.demoMode,
-          ),
-        ),
         legacy_provider.ChangeNotifierProvider<LoginController>.value(
           value: ref.read(loginControllerProvider),
         ),

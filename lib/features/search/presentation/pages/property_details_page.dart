@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../../../app/router.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../../../shared/widgets/appBar.dart';
-import '../../../explore/application/explore_controller.dart';
 import '../../../auth/presentation/controllers/login_controller.dart';
 import '../../domain/property.dart';
 

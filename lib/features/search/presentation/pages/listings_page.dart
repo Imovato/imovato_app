@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:imovato_app/features/explore/presentation/widgets/localizacao_sheet.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
-import 'package:provider/provider.dart';
 
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/appBar.dart';
 import '../../../explore/application/explore_controller.dart';
+import '../../../explore/application/explore_providers.dart';
 import '../../../explore/presentation/widgets/filtro_busca_sheet.dart';
 import '../widgets/property_card.dart';
 
-class ListingsPage extends StatefulWidget {
+class ListingsPage extends ConsumerStatefulWidget {
   const ListingsPage({super.key});
   @override
-  State<ListingsPage> createState() => _ListingsPageState();
+  ConsumerState<ListingsPage> createState() => _ListingsPageState();
 }
 
-class _ListingsPageState extends State<ListingsPage> {
+class _ListingsPageState extends ConsumerState<ListingsPage> {
   Future<void> _openLocation(BuildContext context) async {
-    final controller = context.read<ExploreController>();
+    final controller = ref.read(exploreControllerProvider);
     await controller.loadLocations();
     if (!context.mounted) return;
     if (controller.locations.isEmpty) {
@@ -49,7 +50,8 @@ class _ListingsPageState extends State<ListingsPage> {
   }
 
   Future<void> _openFiltroModal(BuildContext context) async {
-    final filters = context.read<ExploreController>().filters;
+    final controller = ref.read(exploreControllerProvider);
+    final filters = controller.filters;
     final result = await showModalBottomSheet<FiltroBuscaResult>(
         context: context,
         isScrollControlled: true,
@@ -75,9 +77,6 @@ class _ListingsPageState extends State<ListingsPage> {
           result.allowsPets == null &&
           result.allowsChildren == null &&
           result.isSharedHosting == null;
-
-      // Atualizar os filtros no controller
-      final controller = context.read<ExploreController>();
 
       if (isCleared) {
         // Se limpo, reseta os filtros no controller
@@ -113,6 +112,8 @@ class _ListingsPageState extends State<ListingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = ref.watch(exploreControllerProvider);
+
     return Scaffold(
       appBar: ImovatoAppBar(
         title: 'Buscar imóveis',
@@ -122,21 +123,19 @@ class _ListingsPageState extends State<ListingsPage> {
           onPressed: () => _openFiltroModal(context),
           icon: const Icon(Icons.tune_outlined),
         ),
-        location: context.watch<ExploreController>().cidade.isEmpty
-            ? null
-            : context.watch<ExploreController>().cidade,
+        location: controller.cidade.isEmpty ? null : controller.cidade,
         onLocationTap: () => _openLocation(context),
       ),
-      body: Consumer<ExploreController>(
-        builder: (context, c, _) {
-          if (c.isLoading) {
+      body: Builder(
+        builder: (context) {
+          if (controller.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (c.error != null) {
-            return Center(child: Text('Erro: ${c.error}'));
+          if (controller.error != null) {
+            return Center(child: Text('Erro: ${controller.error}'));
           }
 
-          final items = c.results;
+          final items = controller.results;
 
           if (items.isEmpty) {
             return const Center(child: Text('Nenhum imóvel encontrado'));
@@ -157,8 +156,8 @@ class _ListingsPageState extends State<ListingsPage> {
                     child: PropertyCard(
                       data: item,
                       onToggleFavorite: (fav) {
-                        context
-                            .read<ExploreController>()
+                        ref
+                            .read(exploreControllerProvider)
                             .toggleFavoriteById(item.id, fav);
                       },
                     ),

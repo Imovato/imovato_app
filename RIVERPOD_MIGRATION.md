@@ -4,7 +4,11 @@ Last updated: 2026-12-04
 
 ## Current status
 
-- Current slice: Registration authentication
+- Current slice: Explore, search, and favorites
+- Status: Complete
+- Last verification: `flutter test` — all tests passed
+- Analyzer: no errors; existing warnings/info remain outside this slice
+- Commit: `feat: migrate explore state to riverpod` (see git history for hash)
 - Status: Complete
 - Last verification: `flutter test` — all tests passed
 - Analyzer: no errors; existing warnings/info remain outside this slice
@@ -57,12 +61,16 @@ Verification: focused registration tests and the full `flutter test` suite pass.
 
 ### Slice 3 — Explore, search, and favorites
 
-- [ ] Migrate `ExploreController` and `SearchFilters`.
-- [ ] Cover location loading, filters, search results, demo mode, and favorites.
-- [ ] Migrate explore, listings, favorites, app-shell, and property-details consumers.
-- [ ] Add state-transition tests.
-- [ ] Keep widget-only sheet state local to widgets.
-- [ ] Create `feat: migrate explore state to riverpod`.
+- [x] Migrate `ExploreController` and `SearchFilters`.
+- [x] Cover location loading, filters, search results, demo mode, and favorites.
+- [x] Migrate explore, listings, favorites, app-shell, and property-details consumers.
+- [x] Add state-transition tests.
+- [x] Keep widget-only sheet state local to widgets.
+- [x] Run focused tests successfully.
+- [x] Run the full test suite successfully.
+- [x] Create `feat: migrate explore state to riverpod`.
+
+Verification: focused explore tests and the full `flutter test` suite pass.
 
 ### Slice 4 — Reservations and checkout
 

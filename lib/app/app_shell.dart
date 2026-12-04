@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/explore/application/explore_controller.dart';
+import '../features/explore/application/explore_providers.dart';
 import '../features/explore/presentation/pages/explore_page.dart';
 import '../features/favorites/presentation/pages/favorites_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
@@ -9,16 +9,16 @@ import '../features/search/presentation/pages/listings_page.dart';
 import '../shared/widgets/imovato_bottom_navigation.dart';
 
 /// Área principal que mantém as quatro abas e seus estados ativos.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({this.initialIndex = 0, super.key});
 
   final int initialIndex;
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   late int _currentIndex;
 
   @override
@@ -32,7 +32,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _loadSearchIfNeeded() {
-    final controller = context.read<ExploreController>();
+    final controller = ref.read(exploreControllerProvider);
     if (!controller.isLoading && controller.results.isEmpty) {
       controller.searchAccommodations();
     }
