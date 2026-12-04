@@ -17,13 +17,13 @@ void main() {
       expect(
         config.baseUri,
         Uri.parse(
-          'https://cadastral-imovato-35ca7e6548df.herokuapp.com/cadastral/',
+          'http://34.200.81.3/cadastral/',
         ),
       );
       expect(
         config.transactionUri,
         Uri.parse(
-          'https://transacional-imovato-9daff7c83047.herokuapp.com/transacional/',
+          'http://34.200.81.3/transacional/',
         ),
       );
     });
