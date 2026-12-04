@@ -258,9 +258,19 @@ class SharedBookingController extends ChangeNotifier {
 
     try {
       final invites = await _inviteService.getInvites(bookingId);
+      final uniqueInvites = <String, BookingInvite>{};
+      for (var index = 0; index < invites.length; index++) {
+        final invite = invites[index];
+        final identity = invite.guestId?.trim().isNotEmpty == true
+            ? 'id:${invite.guestId!.trim()}'
+            : invite.guestEmail.trim().isNotEmpty
+                ? 'email:${invite.guestEmail.trim().toLowerCase()}'
+                : 'invite:${invite.inviteId ?? index}';
+        uniqueInvites[identity] = invite;
+      }
       _guests
         ..clear()
-        ..addAll(invites);
+        ..addAll(uniqueInvites.values);
     } catch (e) {
       _error = 'Nao foi possivel carregar convidados.';
     } finally {

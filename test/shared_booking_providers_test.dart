@@ -22,6 +22,10 @@ class _FakeInviteService extends InviteService {
         guestEmail: 'loaded@example.com',
         guestId: 'loaded-user',
       ),
+      const BookingInvite(
+        guestEmail: 'loaded@example.com',
+        guestId: 'loaded-user',
+      ),
     ];
   }
 }
@@ -87,6 +91,7 @@ void main() {
 
     await controller.loadInvites('booking-2');
     expect(controller.guests.single.guestId, 'loaded-user');
+    expect(controller.guests, hasLength(1));
     expect(controller.isLoading, isFalse);
   });
 }
