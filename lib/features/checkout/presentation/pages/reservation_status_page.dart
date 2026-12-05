@@ -1423,7 +1423,7 @@ class _GuestTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final guestName = guest.guestName?.toString().trim() ?? '';
-    final guestEmail = guest.guestEmail?.toString().trim() ?? '';
+    final guestEmail = guest.guestEmail.toString().trim();
     final displayName = guestName.isNotEmpty
         ? guestName
         : guestEmail.isNotEmpty

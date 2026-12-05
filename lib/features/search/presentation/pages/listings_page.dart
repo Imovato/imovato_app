@@ -6,7 +6,7 @@ import 'package:imovato_app/features/explore/presentation/widgets/location_picke
 import 'package:imovato_app/shared/models/location_option.dart';
 
 import '../../../../app/router.dart';
-import '../../../../shared/widgets/appBar.dart';
+import '../../../../shared/widgets/app_bar.dart';
 import '../../../explore/application/explore_controller.dart';
 import '../../../explore/application/explore_providers.dart';
 import '../../../explore/presentation/widgets/search_filter_sheet.dart';

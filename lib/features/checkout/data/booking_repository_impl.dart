@@ -58,7 +58,7 @@ class BookingRepositoryImpl implements BookingRepository {
   @override
   Future<ReservationStatus> cancelBookingById(String bookingId) async {
     final response = await _send('PATCH', '/bookings/$bookingId/cancel');
-    final body = _decodeMap(response.body);
+    final body = _decodeMap(response.body) ?? const <String, dynamic>{};
     return reservationStatusFromApi(body['status']?.toString());
   }
 

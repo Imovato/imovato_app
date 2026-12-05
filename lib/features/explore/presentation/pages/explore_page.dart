@@ -5,7 +5,7 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:imovato_app/shared/models/location_option.dart';
 
 import '../../../../app/router.dart';
-import '../../../../shared/widgets/appBar.dart';
+import '../../../../shared/widgets/app_bar.dart';
 import '../../application/explore_controller.dart';
 import '../../application/explore_providers.dart';
 import '../widgets/search_filter_sheet.dart';
