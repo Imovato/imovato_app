@@ -82,7 +82,7 @@ class BookingRepositoryImpl implements BookingRepository {
     required String bookingId,
     required String userId,
   }) async {
-    await _send('PATCH', '/bookings/$bookingId/pay/$userId');
+    await _send('PATCH', '/bookings/$bookingId/pay');
     return true;
   }
 
