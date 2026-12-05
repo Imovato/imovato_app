@@ -1,8 +1,31 @@
 import 'package:flutter/foundation.dart';
-import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import '../../../../core/config/app_config.dart';
+import '../../../../core/logging/app_logger.dart';
+import '../../../../core/network/api_client.dart';
+import '../../data/auth_repository_impl.dart';
+import '../../domain/auth_repository.dart';
+
 class RegisterController extends ChangeNotifier {
+  RegisterController({
+    AuthRepository? authRepository,
+    http.Client? client,
+    AppLogger? logger,
+  })  : _authRepository = authRepository ??
+            AuthRepositoryImpl(
+              apiClient: ApiClient(
+                config: const AppConfig(),
+                httpClient: client ?? http.Client(),
+                logger: const NoopLogger(),
+              ),
+              storage: const _NoopAuthStorage(),
+              logger: const NoopLogger(),
+            ),
+        _logger = logger ?? const NoopLogger();
+
+  final AuthRepository _authRepository;
+  final AppLogger _logger;
   bool loading = false;
 
   Future<bool> signUp({
@@ -12,49 +35,53 @@ class RegisterController extends ChangeNotifier {
     required String cpf,
     required String email,
     required String name,
-    required String type, // 'ROLE_HOST' | 'ROLE_GUEST'
+    required String type,
   }) async {
     loading = true;
     notifyListeners();
     try {
-      // Monte o body aqui (sem DTO)
-      final body = <String, dynamic>{
-        'userName': userName,
-        'password': password,
-        'cpf': cpf,
-        'email': email,
-        'name': name,
-        'type': type,
-      };
-
-      // Remover id se for nulo
-      if (id != null) {
-        body['id'] = id;
-      }
-
-      final url = Uri.parse('https://cadastral-imovato-35ca7e6548df.herokuapp.com/users');
-
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-        },
-        body: jsonEncode(body),
+      await _authRepository.signUp(
+        id: id,
+        userName: userName,
+        password: password,
+        cpf: cpf,
+        email: email,
+        name: name,
+        type: type,
       );
-
-      // Verificar status code
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        return true;
-      } else {
-        debugPrint('Erro ao registrar: ${response.statusCode} - ${response.body}');
-        return false;
-      }
-    } catch (e) {
-      debugPrint('Exceção ao registrar: $e');
+      return true;
+    } catch (error) {
+      _logger.error('Registration failed', error: error);
       return false;
     } finally {
       loading = false;
       notifyListeners();
     }
   }
+}
+
+class _NoopAuthStorage implements AuthStorage {
+  const _NoopAuthStorage();
+
+  @override
+  Future<void> saveToken(String token) async {}
+
+  @override
+  Future<String?> getToken() async => null;
+
+  @override
+  Future<void> saveUserData(
+      {String? email, String? name, String? userId}) async {}
+
+  @override
+  Future<String?> getUserEmail() async => null;
+
+  @override
+  Future<String?> getUserName() async => null;
+
+  @override
+  Future<String?> getUserId() async => null;
+
+  @override
+  Future<void> clearAuthData() async {}
 }

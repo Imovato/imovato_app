@@ -1,28 +1,25 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../features/explore/application/explore_controller.dart';
-import '../features/auth/presentation/controllers/login_controller.dart';
-import '../features/auth/presentation/controllers/register_controller.dart';
-import '../features/checkout/application/reservations_controller.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/providers/core_providers.dart';
+import '../features/auth/application/auth_providers.dart';
 import 'router.dart';
 import 'theme/theme.dart';
 
-class App extends StatefulWidget {
-  const App({super.key});
+class App extends ConsumerStatefulWidget {
+  const App({super.key, this.demoMode = false});
+
+  final bool demoMode;
 
   @override
-  State<App> createState() => _AppState();
+  ConsumerState<App> createState() => _AppState();
 }
 
-class _AppState extends State<App> with WidgetsBindingObserver {
-  late final LoginController _loginController;
-
+class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loginController = LoginController();
-    // NÃO restaurar sessão - usuário deve fazer login toda vez
   }
 
   @override
@@ -34,41 +31,28 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Quando app for pausado/fechado, limpar a sessão
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      _loginController.logout();
-      print('🔒 App fechado - sessão limpa');
+    if (!widget.demoMode &&
+        (state == AppLifecycleState.paused ||
+            state == AppLifecycleState.detached)) {
+      ref.read(loginControllerProvider).logout();
+      ref
+          .read(appLoggerProvider)
+          .info('Application lifecycle cleared the session');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider<ExploreController>(
-          create: (_) => ExploreController(initialValor: 1000),
-        ),
-        ChangeNotifierProvider<LoginController>.value(
-          value: _loginController,
-        ),
-        ChangeNotifierProvider<RegisterController>(
-          create: (_) => RegisterController(),
-        ),
-        ChangeNotifierProvider<ReservationsController>(
-          create: (_) => ReservationsController(),
-        ),
-      ],
-      child: MaterialApp(
-        title: 'Imovato',
-        debugShowCheckedModeBanner: false,
-        theme: buildLightTheme(),
+    return MaterialApp(
+      title: 'Imovato',
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(),
 // darkTheme: buildDarkTheme(),
 
-        themeMode: ThemeMode.system,
-        initialRoute: Routes.welcome,
-        routes: appRoutes,
-        onGenerateRoute: onGenerateRoute,
-      ),
+      themeMode: ThemeMode.system,
+      initialRoute: widget.demoMode ? Routes.buscar : Routes.welcome,
+      routes: appRoutes,
+      onGenerateRoute: onGenerateRoute,
     );
   }
 }
