@@ -5,7 +5,37 @@ enum ReservationStatus {
   reserved,
   checkedIn,
   completed,
+  cancellationPending,
+  cancellationFailed,
   cancelled,
+}
+
+ReservationStatus reservationStatusFromApi(String? value) {
+  switch (value) {
+    case 'WAITING_PAYMENT':
+      return ReservationStatus.awaitingPayment;
+    case 'PAYMENT_CONFIRMED':
+      return ReservationStatus.paymentConfirmed;
+    case 'AWAITING_OTHERS_PAYMENT':
+      return ReservationStatus.awaitingOthersPayment;
+    case 'CONFIRMED':
+    case 'RESERVED':
+      return ReservationStatus.reserved;
+    case 'RENTED':
+    case 'CHECKED_IN':
+      return ReservationStatus.checkedIn;
+    case 'COMPLETED':
+      return ReservationStatus.completed;
+    case 'CANCELLATION_PENDING':
+      return ReservationStatus.cancellationPending;
+    case 'CANCELLATION_FAILED':
+      return ReservationStatus.cancellationFailed;
+    case 'CANCELED':
+    case 'CANCELLED':
+      return ReservationStatus.cancelled;
+    default:
+      return ReservationStatus.awaitingPayment;
+  }
 }
 
 class Reservation {
@@ -89,6 +119,10 @@ class Reservation {
         return 'Check-in Realizado';
       case ReservationStatus.completed:
         return 'Concluído';
+      case ReservationStatus.cancellationPending:
+        return 'Cancelamento em processamento';
+      case ReservationStatus.cancellationFailed:
+        return 'Falha no cancelamento';
       case ReservationStatus.cancelled:
         return 'Cancelado';
     }
@@ -118,6 +152,8 @@ class Reservation {
         return isColiving ? 4 : 3;
       case ReservationStatus.completed:
         return isColiving ? 5 : 4;
+      case ReservationStatus.cancellationPending:
+      case ReservationStatus.cancellationFailed:
       case ReservationStatus.cancelled:
         return -1;
     }

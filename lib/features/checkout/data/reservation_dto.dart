@@ -80,25 +80,6 @@ class ReservationDto {
   }
 
   ReservationStatus _status(String? value) {
-    switch (value) {
-      case 'WAITING_PAYMENT':
-        return ReservationStatus.awaitingPayment;
-      case 'PAYMENT_CONFIRMED':
-        return ReservationStatus.paymentConfirmed;
-      case 'AWAITING_OTHERS_PAYMENT':
-        return ReservationStatus.awaitingOthersPayment;
-      case 'CONFIRMED':
-      case 'RESERVED':
-        return ReservationStatus.reserved;
-      case 'RENTED':
-      case 'CHECKED_IN':
-        return ReservationStatus.checkedIn;
-      case 'COMPLETED':
-        return ReservationStatus.completed;
-      case 'CANCELLED':
-        return ReservationStatus.cancelled;
-      default:
-        return ReservationStatus.awaitingPayment;
-    }
+    return reservationStatusFromApi(value);
   }
 }

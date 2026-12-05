@@ -612,13 +612,12 @@ class _AddGuestSheetState extends ConsumerState<_AddGuestSheet> {
     final email = _emailCtrl.text.trim();
     final result = await ctrl.addGuestByEmail(email);
 
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     final scheme = Theme.of(context).colorScheme;
 
     switch (result) {
       case AddGuestResult.success:
-        if (!context.mounted) return;
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -628,7 +627,6 @@ class _AddGuestSheetState extends ConsumerState<_AddGuestSheet> {
         );
         break;
       case AddGuestResult.userNotFound:
-        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Usuário não encontrado nesta plataforma.'),
@@ -637,11 +635,9 @@ class _AddGuestSheetState extends ConsumerState<_AddGuestSheet> {
         );
         break;
       case AddGuestResult.limitReached:
-        if (!context.mounted) return;
         Navigator.of(context).pop();
         break;
       case AddGuestResult.alreadyAdded:
-        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Este e-mail já foi adicionado.'),
@@ -650,7 +646,6 @@ class _AddGuestSheetState extends ConsumerState<_AddGuestSheet> {
         );
         break;
       case AddGuestResult.selfInvite:
-        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Você não pode convidar a si mesmo.'),
@@ -665,7 +660,6 @@ class _AddGuestSheetState extends ConsumerState<_AddGuestSheet> {
             errorMsg.contains('Sessão expirada');
 
         if (isSessionExpired) {
-          if (!context.mounted) return;
           showDialog(
             context: context,
             builder: (ctx) => AlertDialog(
