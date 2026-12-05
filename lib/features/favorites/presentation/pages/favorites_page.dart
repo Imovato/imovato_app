@@ -6,7 +6,7 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/router.dart';
 import '../../../explore/application/explore_providers.dart';
 import '../../../search/presentation/widgets/property_card.dart';
-import '../../../../shared/widgets/appBar.dart';
+import '../../../../shared/widgets/app_bar.dart';
 
 class FavoritesPage extends ConsumerWidget {
   const FavoritesPage({super.key});

@@ -1,5 +1,6 @@
 import '../domain/booking_repository.dart';
 import '../domain/booking_invite.dart';
+import '../domain/reservation.dart';
 
 /// Application-level orchestration for booking workflows.
 ///
@@ -33,7 +34,7 @@ class CheckoutActions {
     return _repository.checkInBooking(bookingId);
   }
 
-  Future<bool> cancel(String bookingId) {
+  Future<ReservationStatus> cancel(String bookingId) {
     return _repository.cancelBookingById(bookingId);
   }
 

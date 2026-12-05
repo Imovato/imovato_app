@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:imovato_app/features/checkout/application/checkout_actions.dart';
 import 'package:imovato_app/features/checkout/domain/booking_invite.dart';
 import 'package:imovato_app/features/checkout/domain/booking_repository.dart';
+import 'package:imovato_app/features/checkout/domain/reservation.dart';
 
 class _FakeBookingRepository implements BookingRepository {
   String? lastBookingId;
@@ -31,9 +32,9 @@ class _FakeBookingRepository implements BookingRepository {
   Future<List<Map<String, dynamic>>> getMyBookings() async => [];
 
   @override
-  Future<bool> cancelBookingById(String bookingId) async {
+  Future<ReservationStatus> cancelBookingById(String bookingId) async {
     lastBookingId = bookingId;
-    return true;
+    return ReservationStatus.cancelled;
   }
 
   @override
@@ -107,7 +108,10 @@ void main() {
     expect(
         await actions.confirmPayment(bookingId: 'booking-1', userId: 'user-1'),
         true);
-    expect(await actions.cancel('booking-1'), true);
+    expect(
+      await actions.cancel('booking-1'),
+      ReservationStatus.cancelled,
+    );
     expect(await actions.loadGuestCount('booking-1'), 2);
     expect(repository.lastBookingId, 'booking-1');
   });

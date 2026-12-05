@@ -26,10 +26,7 @@ class ProfileMenu extends ConsumerWidget {
                 (route) => false,
               );
             } else if (value == 'profile') {
-              // TODO: Navegar para página de perfil
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Perfil (em construção)')),
-              );
+              Navigator.of(context).pushNamed(Routes.profile);
             } else if (value == 'reservas') {
               Navigator.of(context).pushNamed(Routes.myReservations);
             }

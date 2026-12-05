@@ -1,4 +1,5 @@
 import '../domain/booking_repository.dart';
+import '../domain/reservation.dart';
 
 /// Compatibility facade for checkout presentation code.
 ///
@@ -35,7 +36,7 @@ class BookingService {
     return _repository.getMyBookings();
   }
 
-  Future<bool> cancelBookingById(String bookingId) {
+  Future<ReservationStatus> cancelBookingById(String bookingId) {
     return _repository.cancelBookingById(bookingId);
   }
 
@@ -81,7 +82,7 @@ class _UnconfiguredBookingRepository implements BookingRepository {
   Future<List<Map<String, dynamic>>> getMyBookings() async => _error();
 
   @override
-  Future<bool> cancelBookingById(String bookingId) async => _error();
+  Future<ReservationStatus> cancelBookingById(String bookingId) async => _error();
 
   @override
   Future<bool> cancelBooking(String bookingId) async => _error();

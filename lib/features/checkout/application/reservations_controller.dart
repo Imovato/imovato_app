@@ -100,6 +100,8 @@ class ReservationsController extends ChangeNotifier {
       ReservationStatus.reserved => 3,
       ReservationStatus.checkedIn => 4,
       ReservationStatus.completed => 5,
+      ReservationStatus.cancellationPending => -1,
+      ReservationStatus.cancellationFailed => -1,
       ReservationStatus.cancelled => -1,
     };
   }

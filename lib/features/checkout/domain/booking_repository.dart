@@ -1,4 +1,5 @@
 import 'booking_invite.dart';
+import 'reservation.dart';
 
 abstract interface class BookingRepository {
   Future<Map<String, dynamic>?> createBooking({
@@ -10,7 +11,7 @@ abstract interface class BookingRepository {
   Future<bool> checkInBooking(String bookingId);
   Future<List<Map<String, dynamic>>> getBookingsByUserId(String userId);
   Future<List<Map<String, dynamic>>> getMyBookings();
-  Future<bool> cancelBookingById(String bookingId);
+  Future<ReservationStatus> cancelBookingById(String bookingId);
   Future<bool> cancelBooking(String bookingId);
 
   Future<bool> confirmPayment({

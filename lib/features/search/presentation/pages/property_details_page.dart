@@ -5,7 +5,7 @@ import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/utils/br_currency.dart';
-import '../../../../shared/widgets/appBar.dart';
+import '../../../../shared/widgets/app_bar.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../domain/property.dart';
 

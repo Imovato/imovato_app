@@ -6,7 +6,7 @@ import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import '../../../../app/utils/br_currency.dart';
 import '../../../../app/router.dart';
-import '../../../../shared/widgets/appBar.dart';
+import '../../../../shared/widgets/app_bar.dart';
 import '../../../search/domain/property.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../domain/reservation.dart';
