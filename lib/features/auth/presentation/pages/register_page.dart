@@ -1,9 +1,36 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_spacing.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:imovato_app/app/theme/tokens/imovato_radius.dart';
 import '../../application/auth_providers.dart';
+
+class _CpfInputFormatter extends TextInputFormatter {
+  const _CpfInputFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 11) digits = digits.substring(0, 11);
+
+    final formatted = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i == 3 || i == 6) formatted.write('.');
+      if (i == 9) formatted.write('-');
+      formatted.write(digits[i]);
+    }
+
+    final text = formatted.toString();
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -198,8 +225,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           TextFormField(
                             controller: _cpfCtrl,
                             keyboardType: TextInputType.number,
+                            inputFormatters: const [
+                              _CpfInputFormatter(),
+                            ],
                             decoration: const InputDecoration(
                               labelText: 'CPF',
+                              hintText: '000.000.000-00',
                               prefixIcon: Icon(Icons.badge_outlined),
                             ),
                             validator: _validateCPF,

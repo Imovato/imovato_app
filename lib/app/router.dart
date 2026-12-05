@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/features/auth/presentation/pages/register_page.dart';
 import 'package:imovato_app/features/checkout/presentation/pages/checkout_page.dart';

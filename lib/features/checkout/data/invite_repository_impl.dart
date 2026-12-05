@@ -58,6 +58,11 @@ class InviteRepositoryImpl implements InviteRepository {
   }
 
   @override
+  Future<void> cancelInvite(String inviteId) async {
+    await _sendTransaction('DELETE', '/invites/$inviteId');
+  }
+
+  @override
   Future<Map<String, dynamic>?> findUserByEmail(String email) async {
     try {
       final response = await _sendIdentity(

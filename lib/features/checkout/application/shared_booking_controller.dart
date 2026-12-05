@@ -178,6 +178,14 @@ class SharedBookingController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Cancela um convite persistido ou remove um convidado ainda local.
+  Future<void> cancelInvite(BookingInvite invite) async {
+    if (invite.inviteId != null && invite.inviteId!.isNotEmpty) {
+      await _inviteService.cancelInvite(invite.inviteId!);
+    }
+    removeGuest(invite.guestEmail);
+  }
+
   void clearGuests() {
     _guests.clear();
     _clearParticipantsOverrideForLocalChange();

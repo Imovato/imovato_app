@@ -72,6 +72,9 @@ class _FakeInviteRepository implements InviteRepository {
       };
 
   @override
+  Future<void> cancelInvite(String inviteId) async {}
+
+  @override
   Future<Map<String, dynamic>?> findUserByEmail(String email) async => {
         'id': 'guest-1',
         'email': email,

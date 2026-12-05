@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:imovato_app/core/logging/app_logger.dart';
 import 'package:imovato_app/core/providers/core_providers.dart';
@@ -34,7 +34,7 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
   late final AuthStorage _authStorage;
   late final InvitationActions _invitationActions;
   bool _isProcessingPayment = false;
-  bool _isProcessingCheckIn = false;
+  final bool _isProcessingCheckIn = false;
   bool _paymentDone = false;
   static const bool _forceEnableCheckInForTest = false;
   static const String _wifiPassword = 'WIFI-1234';
@@ -426,8 +426,9 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
       final sameEmail = email != null && inviteEmail == email;
       final noInviteIdentity = invite.guestId == null && inviteEmail == null;
       final noUserIdentity = _currentUserId == null && email == null;
-      if (sameId || sameEmail || noInviteIdentity || noUserIdentity)
+      if (sameId || sameEmail || noInviteIdentity || noUserIdentity) {
         return invite;
+      }
       // Endpoint /invites/pending retorna convites do usuario logado.
       return invite;
     }
@@ -641,6 +642,8 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
                 reservation: reservation,
                 scope: _sharedBookingScope,
                 readOnly: isGuestView,
+                currentUserId: _currentUserId,
+                currentUserEmail: _currentUserEmail,
               ),
 
             // Pagamento do convidado
@@ -1058,11 +1061,15 @@ class _ColivingInviteSection extends ConsumerStatefulWidget {
   final Reservation reservation;
   final SharedBookingScope scope;
   final bool readOnly;
+  final String? currentUserId;
+  final String? currentUserEmail;
 
   const _ColivingInviteSection({
     required this.reservation,
     required this.scope,
     this.readOnly = false,
+    this.currentUserId,
+    this.currentUserEmail,
   });
 
   @override
@@ -1118,12 +1125,13 @@ class _ColivingInviteSectionState
             ...ctrl.guests.map((g) => _GuestTile(
                   guest: g,
                   // perPersonAmount: ctrl.perPersonAmount(widget.reservation.totalPrice),
-                  onRemove: widget.readOnly
-                      ? () {}
-                      : () => ctrl.removeGuest(g.guestEmail),
+                  onRemove: () => _removeGuest(ctrl, g),
                   scheme: scheme,
                   text: text,
-                  readOnly: widget.readOnly,
+                  canRemove: _canRemove(g),
+                  actionLabel: _isCurrentUser(g)
+                      ? 'Sair da hospedagem'
+                      : 'Cancelar convite',
                 )),
             const SizedBox(height: ImovatoSpacing.xs),
 
@@ -1217,8 +1225,9 @@ class _ColivingInviteSectionState
                             horizontal: 12, vertical: 12),
                       ),
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty)
+                        if (v == null || v.trim().isEmpty) {
                           return 'Informe o e-mail';
+                        }
                         if (!v.contains('@')) return 'E-mail inválido';
                         return null;
                       },
@@ -1331,15 +1340,64 @@ class _ColivingInviteSectionState
       ));
     }
   }
+
+  bool _isCurrentUser(BookingInvite guest) {
+    final currentEmail = widget.currentUserEmail?.trim().toLowerCase();
+    final guestEmail = guest.guestEmail.trim().toLowerCase();
+    return (widget.currentUserId != null &&
+            widget.currentUserId!.isNotEmpty &&
+            guest.guestId == widget.currentUserId) ||
+        (currentEmail != null && currentEmail.isNotEmpty &&
+            guestEmail == currentEmail);
+  }
+
+  bool _canRemove(BookingInvite guest) {
+    // A guest can only leave their own entry. The owner can only cancel an
+    // invitation while it is still waiting for a response.
+    if (widget.readOnly) return _isCurrentUser(guest);
+    return guest.status == InviteStatus.pending;
+  }
+
+  Future<void> _removeGuest(
+    SharedBookingController ctrl,
+    BookingInvite guest,
+  ) async {
+    if (!_canRemove(guest)) return;
+
+    try {
+      await ctrl.cancelInvite(guest);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isCurrentUser(guest)
+                ? 'Você saiu da hospedagem.'
+                : 'Convite cancelado.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Não foi possível ${_isCurrentUser(guest) ? 'sair' : 'cancelar o convite'}: '
+            '${error.toString().replaceAll('Exception: ', '')}',
+          ),
+        ),
+      );
+    }
+  }
 }
 
 class _GuestTile extends StatelessWidget {
-  final dynamic guest;
+  final BookingInvite guest;
   // final double perPersonAmount;
   final VoidCallback onRemove;
   final ColorScheme scheme;
   final TextTheme text;
-  final bool readOnly;
+  final bool canRemove;
+  final String actionLabel;
 
   const _GuestTile({
     required this.guest,
@@ -1347,7 +1405,8 @@ class _GuestTile extends StatelessWidget {
     required this.onRemove,
     required this.scheme,
     required this.text,
-    this.readOnly = false,
+    required this.canRemove,
+    required this.actionLabel,
   });
 
   @override
@@ -1404,10 +1463,11 @@ class _GuestTile extends StatelessWidget {
               ],
             ),
           ),
-          if (!readOnly)
+          if (canRemove)
             IconButton(
               icon: const Icon(Icons.close, size: 18),
               onPressed: onRemove,
+              tooltip: actionLabel,
               color: scheme.onSurfaceVariant,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
