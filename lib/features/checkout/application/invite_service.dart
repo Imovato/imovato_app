@@ -22,6 +22,10 @@ class InviteService {
     return _repository.respondToInvite(inviteId: inviteId, action: action);
   }
 
+  Future<void> cancelInvite(String inviteId) {
+    return _repository.cancelInvite(inviteId);
+  }
+
   Future<Map<String, dynamic>?> findUserByEmail(String email) {
     return _repository.findUserByEmail(email);
   }
@@ -55,6 +59,9 @@ class _UnconfiguredInviteRepository implements InviteRepository {
     required InviteStatus action,
   }) async =>
       _error();
+
+  @override
+  Future<void> cancelInvite(String inviteId) async => _error();
 
   @override
   Future<Map<String, dynamic>?> findUserByEmail(String email) async => _error();

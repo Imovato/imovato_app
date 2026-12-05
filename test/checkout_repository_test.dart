@@ -164,6 +164,33 @@ void main() {
     expect(request.headers['authorization'], 'Bearer token-123');
   });
 
+  test('invite repository cancels an invitation', () async {
+    late http.Request request;
+    final repository = InviteRepositoryImpl(
+      transactionClient: ApiClient(
+        config: const AppConfig(apiBaseUrl: 'https://api.example.com'),
+        httpClient: MockClient((incoming) async {
+          request = incoming;
+          return http.Response('', 204);
+        }),
+        logger: const NoopLogger(),
+      ),
+      identityClient: ApiClient(
+        config: const AppConfig(apiBaseUrl: 'https://identity.example.com'),
+        httpClient: MockClient((_) async => http.Response('{}', 200)),
+        logger: const NoopLogger(),
+      ),
+      authRepository: _FakeAuthRepository(),
+      logger: const NoopLogger(),
+    );
+
+    await repository.cancelInvite('invite-1');
+
+    expect(request.method, 'DELETE');
+    expect(request.url.path, '/invites/invite-1');
+    expect(request.headers['authorization'], 'Bearer token-123');
+  });
+
   test('booking invite listing supports an empty guest list', () async {
     final repository = InviteRepositoryImpl(
       transactionClient: ApiClient(

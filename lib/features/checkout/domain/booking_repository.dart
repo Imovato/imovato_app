@@ -31,6 +31,7 @@ abstract interface class InviteRepository {
     required String inviteId,
     required InviteStatus action,
   });
+  Future<void> cancelInvite(String inviteId);
 
   Future<Map<String, dynamic>?> findUserByEmail(String email);
   Future<List<Map<String, dynamic>>> getPendingInvites();
