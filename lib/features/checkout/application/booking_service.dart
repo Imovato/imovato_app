@@ -82,7 +82,8 @@ class _UnconfiguredBookingRepository implements BookingRepository {
   Future<List<Map<String, dynamic>>> getMyBookings() async => _error();
 
   @override
-  Future<ReservationStatus> cancelBookingById(String bookingId) async => _error();
+  Future<ReservationStatus> cancelBookingById(String bookingId) async =>
+      _error();
 
   @override
   Future<bool> cancelBooking(String bookingId) async => _error();

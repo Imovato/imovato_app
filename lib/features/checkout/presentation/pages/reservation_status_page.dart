@@ -137,12 +137,14 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
                   );
                 } else {
                   final controller = ref.read(reservationsControllerProvider);
-                  controller.updateReservationStatus(widget.reservation.id, status);
+                  controller.updateReservationStatus(
+                      widget.reservation.id, status);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(status == ReservationStatus.cancellationPending
-                          ? 'O cancelamento está sendo processado.'
-                          : 'O cancelamento falhou. Tente novamente.'),
+                      content: Text(
+                          status == ReservationStatus.cancellationPending
+                              ? 'O cancelamento está sendo processado.'
+                              : 'O cancelamento falhou. Tente novamente.'),
                     ),
                   );
                 }
@@ -1358,7 +1360,8 @@ class _ColivingInviteSectionState
     return (widget.currentUserId != null &&
             widget.currentUserId!.isNotEmpty &&
             guest.guestId == widget.currentUserId) ||
-        (currentEmail != null && currentEmail.isNotEmpty &&
+        (currentEmail != null &&
+            currentEmail.isNotEmpty &&
             guestEmail == currentEmail);
   }
 
