@@ -355,6 +355,16 @@ class _MyReservationsPageState extends ConsumerState<MyReservationsPage> {
         textColor = scheme.onSurface;
         icon = Icons.cancel;
         break;
+      case ReservationStatus.cancellationPending:
+        backgroundColor = Colors.orange.shade100;
+        textColor = Colors.orange.shade800;
+        icon = Icons.hourglass_top;
+        break;
+      case ReservationStatus.cancellationFailed:
+        backgroundColor = scheme.errorContainer;
+        textColor = scheme.onErrorContainer;
+        icon = Icons.error;
+        break;
       default:
         backgroundColor = scheme.primaryContainer;
         textColor = scheme.onPrimaryContainer;
@@ -399,6 +409,10 @@ class _MyReservationsPageState extends ConsumerState<MyReservationsPage> {
         return 'Alugado';
       case ReservationStatus.cancelled:
         return 'Cancelado';
+      case ReservationStatus.cancellationPending:
+        return 'Cancelando';
+      case ReservationStatus.cancellationFailed:
+        return 'Falha no cancelamento';
       default:
         return 'Reservado';
     }

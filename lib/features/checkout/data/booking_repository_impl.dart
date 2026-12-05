@@ -4,6 +4,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/network/api_client.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../domain/booking_repository.dart';
+import '../domain/reservation.dart';
 
 class BookingRepositoryImpl implements BookingRepository {
   BookingRepositoryImpl({
@@ -55,9 +56,10 @@ class BookingRepositoryImpl implements BookingRepository {
   }
 
   @override
-  Future<bool> cancelBookingById(String bookingId) async {
-    await _send('PATCH', '/bookings/$bookingId/cancel');
-    return true;
+  Future<ReservationStatus> cancelBookingById(String bookingId) async {
+    final response = await _send('PATCH', '/bookings/$bookingId/cancel');
+    final body = _decodeMap(response.body);
+    return reservationStatusFromApi(body['status']?.toString());
   }
 
   @override

@@ -120,19 +120,29 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
               Navigator.pop(ctx);
 
               try {
-                final success = await _checkoutActions.cancel(
+                final status = await _checkoutActions.cancel(
                   widget.reservation.id,
                 );
 
                 if (!mounted) return;
 
-                if (success) {
+                if (status == ReservationStatus.cancelled) {
                   final controller = ref.read(reservationsControllerProvider);
                   controller.removeReservation(widget.reservation.id);
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Reserva cancelada com sucesso'),
+                    ),
+                  );
+                } else {
+                  final controller = ref.read(reservationsControllerProvider);
+                  controller.updateReservationStatus(widget.reservation.id, status);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(status == ReservationStatus.cancellationPending
+                          ? 'O cancelamento está sendo processado.'
+                          : 'O cancelamento falhou. Tente novamente.'),
                     ),
                   );
                 }
@@ -730,7 +740,8 @@ class _ReservationStatusPageState extends ConsumerState<ReservationStatusPage> {
             const SizedBox(height: ImovatoSpacing.sm),
 
             // Botões de ação
-            if (reservation.status != ReservationStatus.cancelled)
+            if (reservation.status != ReservationStatus.cancelled &&
+                reservation.status != ReservationStatus.cancellationPending)
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: ImovatoSpacing.md),
